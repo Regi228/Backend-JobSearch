@@ -1,0 +1,77 @@
+-- CreateTable
+CREATE TABLE "UserTalentCollection" (
+    "id" TEXT NOT NULL,
+    "user_id" INTEGER,
+    "collection_id" INTEGER,
+    "status" TEXT,
+    "approved_at" TEXT,
+    "approved_by" TEXT,
+    "created_at" TEXT,
+    "updated_at" TEXT,
+    "declined_by" TEXT,
+    "declined_at" TEXT,
+    "cover_letter" TEXT,
+    "share_permission" BOOLEAN,
+    "vouches_count" INTEGER,
+    "questionnaire" TEXT,
+    "approved_by_collection" BOOLEAN,
+    "source" TEXT,
+    "onboarding_reminder_sent_at" TEXT,
+    "invited_by" TEXT,
+    "verified_by" TEXT,
+    "invitation_reminder_sent_at" TEXT,
+    "verified_at" TEXT,
+    "visibility" TEXT,
+    "hide_from_domains" TEXT[],
+    "user_deleted" BOOLEAN,
+    "is_company_admin" BOOLEAN,
+    "is_network_admin" BOOLEAN,
+    "is_network_ambassador" BOOLEAN,
+
+    CONSTRAINT "UserTalentCollection_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "GetroMember" (
+    "id" TEXT NOT NULL,
+    "avatar_url" TEXT,
+    "bio" TEXT,
+    "dribbble_url" TEXT,
+    "first_name" TEXT,
+    "last_name" TEXT,
+    "github_url" TEXT,
+    "linkedin_url" TEXT,
+    "resume_url" TEXT,
+    "twitter_url" TEXT,
+    "verified" BOOLEAN,
+    "website_url" TEXT,
+    "share_permission" BOOLEAN,
+    "current_location" TEXT,
+    "email" TEXT,
+    "employment_types" TEXT,
+    "opportunity_types" TEXT[],
+    "invited" BOOLEAN,
+    "invited_by" TEXT,
+    "joined_at" TIMESTAMP(3),
+    "job_search_status" TEXT,
+    "mentorship" BOOLEAN,
+    "remote_work" BOOLEAN,
+    "require_sponsorship_visa" BOOLEAN,
+    "seniority" TEXT,
+    "source" TEXT,
+    "us_work_authorization" BOOLEAN,
+    "will_work_anywhere" BOOLEAN,
+    "introduction" TEXT,
+    "referrals_given" TEXT[],
+    "skills" TEXT,
+    "talent_groups" TEXT,
+    "referrals_received" TEXT[],
+    "locations" TEXT,
+    "network_id" INTEGER,
+    "userTalentCollectionId" TEXT,
+
+    CONSTRAINT "GetroMember_pkey" PRIMARY KEY ("id")
+);
+
+-- AddForeignKey
+ALTER TABLE "GetroMember" ADD CONSTRAINT "GetroMember_userTalentCollectionId_fkey" FOREIGN KEY ("userTalentCollectionId") REFERENCES "UserTalentCollection"("id") ON DELETE SET NULL ON UPDATE CASCADE;

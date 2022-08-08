@@ -214,7 +214,7 @@ export type Candidate = {
     gender?: string;
     hourlyRate?: string;
     hourlyRateLow?: string;
-    i9OnFile?: string;
+    idOnFile?: string;
     isAnonymized?: string;
     isDeleted?: string;
     isEditable?: string;
@@ -254,7 +254,7 @@ export type Candidate = {
     source?: string;
     specialties?: string;
     ssn?: string;
-    stateAddtionalWitholdingsAmount?: string;
+    stateAddtionalWithholdingsAmount?: string;
     stateExemptions?: string;
     stateFilingStatus?: string;
     status?: string;

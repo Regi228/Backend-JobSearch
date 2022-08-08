@@ -1,0 +1,31 @@
+-- CreateTable
+CREATE TABLE "GetroCompany" (
+    "angellist_url" TEXT,
+    "approx_employees" INTEGER,
+    "crunchbase_url" TEXT,
+    "description" TEXT,
+    "domain" TEXT,
+    "facebook_url" TEXT,
+    "founded" TEXT,
+    "id" TEXT NOT NULL,
+    "instagram_url" TEXT,
+    "jobs_count" INTEGER,
+    "linkedin_url" TEXT,
+    "locations" TEXT,
+    "logo_url" TEXT,
+    "name" TEXT,
+    "ocp_search_status" TEXT,
+    "slug" TEXT,
+    "twitter_url" TEXT,
+    "url" TEXT,
+    "website_url" TEXT,
+    "collections" TEXT,
+    "managers" TEXT[],
+    "organization_careers_pages" TEXT[],
+    "status" TEXT,
+    "scraping_enabled" BOOLEAN NOT NULL,
+    "topics" TEXT[],
+    "network_id" INTEGER,
+
+    CONSTRAINT "GetroCompany_pkey" PRIMARY KEY ("id")
+);

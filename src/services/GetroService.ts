@@ -153,6 +153,7 @@ export class GetroService {
                 const res = await axios.get(url, this.getOptions());
                 await sleep(2000); // https://developers.getro.com/#rate-limit
 
+                
                 if (res.status === 200) {
                     let result = [];
                     const { items, meta: { total } } = res.data;
@@ -201,6 +202,7 @@ export class GetroService {
                 employment_types: data.employment_types?.map((employment_type: string) => employment_type).join(' | ') || null,
                 current_location: data.current_location?.name || null,
                 network_id: this.networkId,
+                joined_at: new Date(data.joined_at),
             };
         }
         return null;
@@ -217,10 +219,10 @@ export class GetroService {
         try {
             await this.checkAuth();
             let flag = false;
-            for (const company of companies[0]) {
-                if (company.id === 'gt-23348') flag = true;
-                console.log(`\n***** fetching jobs for company ${company.id} *****`);
-                if (!flag) continue;
+            for (const company of companies) {
+                // if (company.id === 'gt-23348') flag = true;
+                // console.log(`\n***** fetching jobs for company ${company.id} *****`);
+                // if (!flag) continue;
                 const company_id = company.id.slice(3);
                 let page = 1;
                 let repeatErr = 0;
@@ -249,9 +251,12 @@ export class GetroService {
                                 organization_logo_url: item.organization?.logo_url,
                                 organization_name: item.organization?.name,
                                 organization_slug: item.organization?.slug,
+                                posted_at: new Date(item.posted_at),
+                                expires_at: new Date(item.expires_at),
+                                deactivated_at: new Date(item.deactivated_at),
+                                closed_at: new Date(item.closed_at),
                             }))
                             for (const job of newItems) {
-                                console.log('Job: ', job.title, job.locations);
                                 if (checkForJobFilter(job.title, job.locations)) {
                                     await saveJobs([job]);
                                 } else {

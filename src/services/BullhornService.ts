@@ -253,7 +253,6 @@ export class BullhornService {
             "numEmployees",
             "numOffices",
             "phone",
-            "revenue",
             "status",
             "taxRate",
             "tickerSymbol",
@@ -277,17 +276,9 @@ export class BullhornService {
           const updatedData = data.map((d: any) => ({
             ...d,
             id: `bl-${d.id}`,
-            address_address1: d.address?.address1 || null,
-            address_address2: d.address?.address2 || null,
-            address_city: d.address?.city || null,
-            address_state: d.address?.state || null,
-            address_zip: d.address?.zip || null,
-            address_country_id: d.address?.countryID || null,
-            billingAddress_address1: d.bllingAddress?.address1 || null,
-            billingAddress_address2: d.bllingAddress?.address2 || null,
-            billingAddress_city: d.bllingAddress?.city || null,
-            billingAddress_state: d.bllingAddress?.state || null,
-            billingAddress_zip: d.bllingAddress?.zip || null,
+            businessSectorList: d.businessSectorList || [],
+            industryList: d.industryList || [],
+            competitors: d.competitors || []
           }));
           if (!testMode) {
             const res = await saveCompanies(updatedData);
@@ -611,9 +602,10 @@ export class BullhornService {
             leads: d.leads?.data.map((lead: any) => lead.id).join(" | "),
             owner: `${d.owner?.id}`,
             skills: d.skills?.data.map((skill: any) => skill.id).join(" | "),
+            dateAdded: new Date(d.dateAdded),
+            dateLastModified: new Date(d.dateLastModified),
           }));
           if (!testMode) {
-            console.log("\n\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
             const res = await saveClientContacts(updatedData);
             if (res === -1) return;
           }
@@ -656,7 +648,7 @@ export class BullhornService {
             "comments",
             "companyName",
             "companyURL",
-            "customInt6",
+            // "customInt6",
             "dateAdded",
             "dateAvailable",
             "dateAvailableEnd",
@@ -679,7 +671,7 @@ export class BullhornService {
             "employmentPreference",
             "ethnicity",
             "experience",
-            "externalID",
+            // "externalID",
             "fax",
             "fax2",
             "fax3",
@@ -687,7 +679,7 @@ export class BullhornService {
             "gender",
             "hourlyRate",
             "hourlyRateLow",
-            "i9OnFile",
+            // "i9OnFile",
             "isAnonymized",
             "isDeleted",
             "isEditable",
@@ -725,9 +717,9 @@ export class BullhornService {
             "skillSet",
             "smsOptIn",
             "source",
-            "specialties",
+            // "specialties",
             "ssn",
-            "stateAddtionalWitholdingsAmount",
+            // "stateAddtionalWitholdingsAmount",
             "stateExemptions",
             "stateFilingStatus",
             "status",
@@ -780,6 +772,17 @@ export class BullhornService {
             specialties: d.specialties?.data
               .map((specialty: any) => specialty.name)
               .join(" | "),
+            userDateAdded: new Date(d.userDateAdded),
+            dateAdded: new Date(d.dateAdded),
+            dateLastModified: new Date(d.dateLastModified),
+            externalId: d.externalID,
+            dateLastComment: new Date(d.dateLastComment),
+            dateOfBirth: new Date(d.dateOfBirth),
+            ethnicity: d.ethnicity || [],
+            recentClientList: d.recentClientList || [],
+            employmentPreference: d.employmentPreference || [],
+            dateAvailable: new Date(d.dateAvailable),
+            desiredLocations: d.desiredLocations || [],
           }));
           if (!testMode) {
             console.log("\n\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
@@ -917,6 +920,10 @@ export class BullhornService {
             specialties: d.specialties?.data
               .map((specialty: any) => specialty.name)
               .join(" | "),
+            dateAdded: new Date(d.dateAdded),
+            dateLastComment: new Date(d.dateLastComment),
+            dateLastModified: new Date(d.dateLastModified),
+            clientCorporation: d.clientCorporation || undefined
           }));
           if (!testMode) {
             console.log("\n\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
