@@ -554,7 +554,7 @@ model Candidate {
 
   dayRate            Int?
   dayRateLow         Int?
-  degreeList         String?
+  degreeList         String[]
   description        String?
   desiredLocations   String[]
   disability         String?
