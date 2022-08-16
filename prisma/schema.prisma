@@ -35,7 +35,7 @@ model Category {
   updatedAt DateTime @updatedAt
 
   users User[] @relation("userCategory")
-  jobs Job[] @relation("jobCategory")
+  jobs  Job[]  @relation("jobCategory")
 }
 
 model History {
@@ -52,132 +52,132 @@ model History {
 }
 
 model Lead {
-  id String @id @default(uuid())
-  externalId String?
-  address_address1 String?
-  address_address2 String?
-  address_city String?
-  address_state String?
-  address_zip String?
-  address_country_id String?
-  campaignSource String?
-  candidates String?
-  category String?
-  clientContacts String?
-  clientCorporation String?
-  comments String?
-  companyName String?
-  companyURL String?
-  conversionSource String?
-  dateAdded DateTime?
-  dateLastComment DateTime?
-  dateLastModified DateTime?
-  dateLastVisited DateTime?
-  description String?
-  division String?
-  email String?
-  email2 String?
-  email3 String?
-  fax String?
-  fax2 String?
-  fax3 String?
-  firstName String?
-  isAnonymized Boolean?
+  id                    String    @id @default(uuid())
+  externalId            String?
+  address_address1      String?
+  address_address2      String?
+  address_city          String?
+  address_state         String?
+  address_zip           String?
+  address_country_id    Int?
+  campaignSource        String?
+  candidates            String?
+  category              Json?
+  clientContacts        String?
+  clientCorporation     Json?
+  comments              String?
+  companyName           String?
+  companyURL            String?
+  conversionSource      String?
+  dateAdded             DateTime?
+  dateLastComment       DateTime?
+  dateLastModified      DateTime?
+  dateLastVisited       DateTime?
+  description           String?
+  division              String?
+  email                 String?
+  email2                String?
+  email3                String?
+  fax                   String?
+  fax2                  String?
+  fax3                  String?
+  firstName             String?
+  isAnonymized          Boolean?
   isDayLightSavingsTime Boolean?
-  isDeleted Boolean?
-  lastName String?
-  leadSource String?
-  massMailOptOut Boolean?
-  middleName String?
-  mobile String?
-  name String?
-  namePrefix String?
-  nameSuffix String?
-  nickName String?
-  notes String?
-  numEmployees String?
-  occupation String?
-  owner String?
-  ownerCorporation String?
-  pager String?
-  phone String?
-  phone2 String?
-  phone3 String?
-  preferredContact String?
-  primarySkills String?
-  priority String?
-  referredByPerson String?
-  reportToPerson String?
-  role String?
-  salary String?
-  salaryLow String?
-  secondarySkills String?
-  skillSet String?
-  smsOptIn Boolean?
-  specialties String?
-  status String?
-  timeZoneOffsetEST String?
-  type String?
-  willRelocate Boolean?
-  createdAt DateTime @default(now())
+  isDeleted             Boolean?
+  lastName              String?
+  leadSource            String?
+  massMailOptOut        Boolean?
+  middleName            String?
+  mobile                String?
+  name                  String?
+  namePrefix            String?
+  nameSuffix            String?
+  nickName              String?
+  notes                 Json?
+  numEmployees          Int?
+  occupation            String?
+  owner                 Json?
+  ownerCorporation      String?
+  pager                 String?
+  phone                 String?
+  phone2                String?
+  phone3                String?
+  preferredContact      String?
+  primarySkills         String?
+  priority              String?
+  referredByPerson      String?
+  reportToPerson        String?
+  role                  String?
+  salary                BigInt?
+  salaryLow             BigInt?
+  secondarySkills       String?
+  skillSet              String?
+  smsOptIn              Boolean?
+  specialties           String?
+  status                String?
+  timeZoneOffsetEST     Int?
+  type                  String?
+  willRelocate          Boolean?
+  createdAt             DateTime  @default(now())
 }
 
 model ClientContact {
-  id String @id @default(uuid())
-  address_address1 String?
-  address_address2 String?
-  address_city String?
-  address_state String?
-  address_zip String?
-  address_country_id String?
-  category String?
-  certifications String?
-  clientCorporation String?
-  comments String?
-  dateAdded DateTime?
-  dateLastModified DateTime?
-  dateLastVisit DateTime?
-  description String?
-  desiredCategories String?
-  desiredSkills String?
+  id                 String    @id @default(uuid())
+  address_address1   String?
+  address_address2   String?
+  address_city       String?
+  address_state      String?
+  address_zip        String?
+  address_country_id Int?
+  category           String?
+  certifications     String?
+  clientCorporation  String?
+  comments           String?
+  dateAdded          DateTime?
+  dateLastModified   DateTime?
+  dateLastVisit      DateTime?
+  description        String?
+  desiredCategories  String?
+  desiredSkills      String?
   desiredSpecialties String?
-  division String?
-  email String?
-  email2 String?
-  email3 String?
-  externalID String?
-  fax String?
-  fax2 String?
-  fax3 String?
-  firstName String?
-  isAnonymized Boolean?
-  isDayLightSavings Boolean?
-  isDeleted Boolean?
-  lastName String?
-  leads String?
-  middleName String?
-  mobile String?
-  name String?
-  namePrefix String?
-  nameSuffix String?
-  nickName String?
-  numEmployees String?
-  occupation String?
-  office String?
-  owner String?
-  pager String?
-  password String?
-  phone String?
-  phone2 String?
-  phone3 String?
-  preferredContact String?
-  skills String?
-  source String?
-  createdAt DateTime @default(now())
+  division           String?
+  email              String?
+  email2             String?
+  email3             String?
+  externalID         String?
+  fax                String?
+  fax2               String?
+  fax3               String?
+  firstName          String?
+  isAnonymized       Boolean?
+  isDayLightSavings  Boolean?
+  isDeleted          Boolean?
+  lastName           String?
+  leads              String?
+  middleName         String?
+  mobile             String?
+  name               String?
+  namePrefix         String?
+  nameSuffix         String?
+  nickName           String?
+  numEmployees       Int?
+  occupation         String?
+  office             String?
+  owner              String?
+  pager              String?
+  password           String?
+  phone              String?
+  phone2             String?
+  phone3             String?
+  preferredContact   String?
+  skills             String?
+  source             String?
+  createdAt          DateTime  @default(now())
 }
 
 model Company {
-  id            String @id @default(uuid())
+  id            String  @id @default(uuid())
   name          String
   annualRevenue BigInt?
 
@@ -339,71 +339,71 @@ enum Datasource {
 }
 
 model Job {
-  id             String     @id @default(uuid())
-  externalId     String?    @unique(map: "Job_Unique_ExternalId")
-  description    String?
-  address1       String?
-  address2       String?
+  id                  String     @id @default(uuid())
+  externalId          String?    @unique(map: "Job_Unique_ExternalId")
+  description         String?
+  address1            String?
+  address2            String?
   clientCorporationID String?
-  clientContactID String?
-  ownerID        String?
-  city           String?
-  state          String?
-  zip            String?
-  country_id     String?
-  employmentType String?
-  title          String?
-  willRelocate   Boolean?
-  yearsRequired  Int?
-  status         String?
-  skillList      String[]
-  locations      String?
-  companyId      String?
-  interviews     Int?
-  onSite         String?
-  salary         BigInt?
-  salaryUnit     String?
-  startDate      DateTime?
-  type           Int?
-  isDeleted      Boolean?
-  postedAt       DateTime?
-  hidden         Boolean    @default(false)
-  datasource     Datasource @default(main)
+  clientContactID     String?
+  ownerID             String?
+  city                String?
+  state               String?
+  zip                 String?
+  country_id          String?
+  employmentType      String?
+  title               String?
+  willRelocate        Boolean?
+  yearsRequired       Int?
+  status              String?
+  skillList           String[]
+  locations           String?
+  companyId           String?
+  interviews          Int?
+  onSite              String?
+  salary              BigInt?
+  salaryUnit          String?
+  startDate           DateTime?
+  type                Int?
+  isDeleted           Boolean?
+  postedAt            DateTime?
+  hidden              Boolean    @default(false)
+  datasource          Datasource @default(main)
 
-  source String?
-  payRate Int?
-  numOpenings Int?
-  markUpPercentage Float?
-  isPublic Boolean?
-  isOpen Boolean?
+  source              String?
+  payRate             Int?
+  numOpenings         Int?
+  markUpPercentage    Float?
+  isPublic            Boolean?
+  isOpen              Boolean?
   isInterviewRequired Boolean?
-  hoursPerWeek Int?
-  hoursOfOperation String?
-  durationWeeks Int?
-  publicDescription String?
-  reasonClosed String?
-  taxRate Float?
-  taxStatus String?
-  travelRequirements String?
+  hoursPerWeek        Int?
+  hoursOfOperation    String?
+  durationWeeks       Int?
+  publicDescription   String?
+  reasonClosed        String?
+  taxRate             Float?
+  taxStatus           String?
+  travelRequirements  String?
 
   reportToClientContact String?
-  reportTo String?
-  publishedZip String?
-  isJobcastPublished Boolean?
-  clientBillRate Int?
+  reportTo              String?
+  publishedZip          String?
+  isJobcastPublished    Boolean?
+  clientBillRate        Int?
 
-  educationDegree String?
-  degreeList String[]
-  certificationList String[]
-  bonusPackage String?
-  benefits String?
+  educationDegree    String?
+  degreeList         String[]
+  certificationList  String[]
+  bonusPackage       String?
+  benefits           String?
   billRateCategoryID Int?
 
-  dateAdded        DateTime?
-  dateClosed       DateTime?
-  dateLastModified DateTime?
-  dateLastExported DateTime?
-  dateEnded        DateTime?
+  dateAdded         DateTime?
+  dateClosed        DateTime?
+  dateLastModified  DateTime?
+  dateLastExported  DateTime?
+  dateEnded         DateTime?
   dateLastPublished DateTime?
 
   company Company? @relation("jobCompany", fields: [companyId], references: [id])
@@ -424,26 +424,26 @@ model Job {
 
 model GetroJobInfo {
   id                    String    @id @default(uuid())
-  applcation_method     String?
+  application_method    String?
   application_path      String?
   compensation_currency String?
   compensation_max      String?
   compensation_min      String?
   compensation_period   String?
-  compensation_public   String?
+  compensation_public   Boolean?
   description           String?
-  discarded             String?
-  employment_types      String?
+  discarded             Boolean?
+  employment_types      String[]
   expires_at            DateTime?
   job_functions         String?
-  liked                 String?
+  liked                 Boolean?
   locations             String?
   organization_domain   String?
   organization_id       String?
   organization_logo_url String?
   organization_name     String?
   organization_slug     String?
-  passes_filter         String?
+  passes_filter         Boolean?
   posted_at             DateTime?
   slug                  String?
   source                String?
@@ -454,8 +454,11 @@ model GetroJobInfo {
 
   job Job[] @relation("getroJobInfo")
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deactivated_at DateTime?
+  closed_at      DateTime?
+  bounty         String?
 }
 
 model User {
@@ -503,11 +506,11 @@ model User {
   employeeType String?
   experience   String?
 
-  hourlyRate String?
+  hourlyRate Int?
 
   willRelocate Boolean?
 
-  ethnicity String?
+  ethnicity String[]
 
   workAuthorized Boolean?
 
@@ -549,11 +552,11 @@ model Candidate {
   dateNextCall     DateTime?
   dateOfBirth      String?
 
-  dayRate            String?
-  dayRateLow         String?
-  degreeList         String?
+  dayRate            Int?
+  dayRateLow         Int?
+  degreeList         String[]
   description        String?
-  desiredLocations   String?
+  desiredLocations   String[]
   disability         String?
   educationDegree    String?
   email              String?
@@ -561,19 +564,19 @@ model Candidate {
   email3             String?
   employeeType       String?
   employeePreference String?
-  ethnicity          String?
-  experience         String?
+  ethnicity          String[]
+  experience         Int?
   externalId         String?
   fax                String?
   fax2               String?
   fax3               String?
 
-  firstname String?
-  lastname  String?
+  firstName String?
+  lastName  String?
 
   gender        String?
-  hourlyRate    String?
-  hourlyRateLow String?
+  hourlyRate    Int?
+  hourlyRateLow Int?
   idOnFile      Boolean?
   isAnonymized  Boolean?
   isDeleted     Boolean?
@@ -582,7 +585,7 @@ model Candidate {
 
   leads          String?
   maritalStatus  String?
-  massMailOptOut String?
+  massMailOptOut Boolean?
   middleName     String?
   mobile         String?
   name           String?
@@ -590,8 +593,8 @@ model Candidate {
   nameSuffix     String?
 
   nickName              String?
-  numCategories         String?
-  numOwners             String?
+  numCategories         Int?
+  numOwners             Int?
   occupation            String?
   otherDeductionsAmount String?
   otherIncomeAmount     String?
@@ -607,10 +610,10 @@ model Candidate {
 
   preferredContact String?
   primarySkills    String?
-  recentClientList String?
+  recentClientList String[]
   referredBy       String?
-  salary           String?
-  salaryLow        String?
+  salary           BigInt?
+  salaryLow        BigInt?
   secondarySkills  String?
   skillSet         String?
   smsOptIn         String?
@@ -625,17 +628,17 @@ model Candidate {
   taxID                             String?
   taxState                          String?
 
-  timeZoneOffsetEST         String?
+  timeZoneOffsetEST         Int?
   tobaccoUser               Boolean?
   totalDependentClaimAmount String?
-  travelLimit               String?
+  travelLimit               Int?
   travelMethod              String?
   twoJobs                   Boolean?
   type                      String?
 
   userDateAdded  DateTime?
   username       String?
-  veteran        Boolean?
+  veteran        String?
   willRelocate   Boolean?
   workAuthorized Boolean?
 
@@ -644,13 +647,80 @@ model Candidate {
   address_city       String?
   address_state      String?
   address_zip        String?
-  address_country_id String?
+  address_country_id Int?
 
-  employmentPreference String?
+  employmentPreference String[]
 
   users     User[] @relation("userCandidate")
   userSaved User[] @relation("userSavedCandidates")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model GetroCompany {
+  angellist_url              String?
+  approx_employees           Int?
+  crunchbase_url             String?
+  description                String?
+  domain                     String?
+  facebook_url               String?
+  founded                    String?
+  id                         String   @id @default(uuid())
+  instagram_url              String?
+  jobs_count                 Int?
+  linkedin_url               String?
+  locations                  String?
+  logo_url                   String?
+  name                       String?
+  ocp_search_status          String?
+  slug                       String?
+  twitter_url                String?
+  url                        String?
+  website_url                String?
+  collections                String?
+  managers                   String[]
+  organization_careers_pages String[]
+  status                     String?
+  scraping_enabled           Boolean
+  topics                     String[]
+  network_id                 Int?
+}
+
+model GetroMember {
+  id                       String                @id @default(uuid())
+  avatar_url               String?
+  bio                      String?
+  dribbble_url             String?
+  first_name               String?
+  last_name                String?
+  github_url               String?
+  linkedin_url             String?
+  resume_url               String?
+  twitter_url              String?
+  verified                 Boolean?
+  website_url              String?
+  share_permission         Boolean?
+  current_location         String?
+  email                    String?
+  employment_types         String?
+  opportunity_types        String[]
+  invited                  Boolean?
+  invited_by               String?
+  joined_at                DateTime?
+  job_search_status        String?
+  mentorship               Boolean?
+  remote_work              Boolean?
+  require_sponsorship_visa Boolean?
+  seniority                String?
+  source                   String?
+  us_work_authorization    Boolean?
+  will_work_anywhere       Boolean?
+  introduction             String?
+  referrals_given          String[]
+  skills                   String?
+  talent_groups            String?
+  referrals_received       String[]
+  locations                String?
+  network_id               Int?
 }
