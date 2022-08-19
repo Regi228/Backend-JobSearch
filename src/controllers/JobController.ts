@@ -374,7 +374,7 @@ export class JobController {
   }
 }
 
-const normalizeFilters = (filters: any[]) => {
+export const normalizeFilters = (filters: any[]) => {
   const filterObj: any = {};
   filters.forEach(({ key, value }) => {
     if (typeof value === "string") {
