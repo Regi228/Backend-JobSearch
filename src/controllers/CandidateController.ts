@@ -21,6 +21,7 @@ import { clearPassword } from "../utils/password";
 import { COORDINATOR } from "../utils/constant";
 import { sendJobsToCandidates } from "../services/EmailService";
 import { getJobsList } from "../services/Job";
+import { normalizeFilters } from "./JobController";
 
 @JsonController("/api/candidate")
 export class JobController {
@@ -75,14 +76,14 @@ export class JobController {
   @Post("/search")
   async searchByFilters(@Body() body: FilterBody) {
     try {
-      const { filters, fields, page, count } = body;
+      const { filters, page, count } = body;
+      const whereFilters = normalizeFilters(filters);
 
       // TODO: assuming filters and fields format
       const candidates = await db.candidate.findMany({
-        where: filters,
-        select: fields,
-        take: count,
-        skip: page * count,
+        where: whereFilters,
+        take: count || 100,
+        skip: (count || 0) * (page || 0),
       });
 
       candidates?.forEach((candidate) => clearPassword(candidate));
