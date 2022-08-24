@@ -751,7 +751,7 @@ export class BullhornService {
           },
         });
         if (res.status === 200) {
-          const { data } = res.data;
+          const { data, count } = res.data;
           total = res.data.total;
           const updatedData = data.map((d: any) => ({
             ...d,
@@ -783,6 +783,7 @@ export class BullhornService {
             employmentPreference: d.employmentPreference || [],
             dateAvailable: new Date(d.dateAvailable),
             desiredLocations: d.desiredLocations || [],
+            degreeList: d.degreeList || []
           }));
           if (!testMode) {
             console.log("\n\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");

@@ -299,15 +299,15 @@ model Company {
 
 model Address {
   id                      String    @id @default(uuid())
-  address1                String
+  address1                String?
   address2                String?
-  city                    String
-  state                   String
-  zip                     String
+  city                    String?
+  state                   String?
+  zip                     String?
   timezone                String?
-  countryCode             Int
-  countryName             String
-  countryID               Int
+  countryCode             String?
+  countryName             String?
+  countryID               Int?
   addressCompanies        Company[] @relation("addressCompanies")
   billingAddressCompanies Company[] @relation("billingAddressCompanies")
 
