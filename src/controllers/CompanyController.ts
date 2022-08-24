@@ -168,6 +168,9 @@ export class CompanyController {
       const companies = await db.company.findMany({
         take: count,
         skip: (count || 0) * (page || 0),
+        include: {
+          address: true
+        }
       });
 
       const response = {
