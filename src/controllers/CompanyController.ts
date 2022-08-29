@@ -163,19 +163,24 @@ export class CompanyController {
   @Post("/search")
   async searchByFilter(@Body() body: FilterBody) {
     try {
-      const { filters, fields, page, count, operator } = body;
+      const { page, count } = body;
 
-      const companies = await db.company.findMany({
-        take: count,
-        skip: (count || 0) * (page || 0),
-        include: {
-          address: true
-        }
-      });
+      const companies = await db.$queryRaw`
+        SELECT
+          gc.logo_url,
+          c.*,
+          a.*
+        FROM
+          "Company" c
+          LEFT JOIN "GetroCompany" gc ON c."companyURL" = gc."domain"
+          LEFT JOIN "Address" a ON c."addressId" = a."id"
+        OFFSET ${(count || 0) * (page || 0)}
+        LIMIT ${count};
+      `;
 
       const response = {
         companies: companies || [],
-        total: companies?.length,
+        total: (companies as any)?.length,
         message: null,
       };
       return response;

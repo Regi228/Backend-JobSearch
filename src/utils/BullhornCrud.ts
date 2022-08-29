@@ -12,6 +12,27 @@ import db from "./db";
 import { Candidate as DbCandidate } from "prisma/prisma-client";
 
 export const saveCompanies = async (companies: any[]) => {
+  // Update existing database to remove https and unneccessary route path.
+  // Keep it for now.
+  // const result = await db.company.findMany({
+  //   where: {
+  //     companyURL: {
+  //       not: null
+  //     }
+  //   }
+  // });
+  // for (const item of result) {
+  //   await db.company.update({
+  //     where: {
+  //       id: item.id,
+  //     },
+  //     data: {
+  //       companyURL: item.companyURL ? item.companyURL.replace(/^http:\/\/|https:\/\//, '').split('/')[0].replace(/^www\./, '') : null
+  //     }
+  //   })
+  // }
+  // return { result: false };
+
   const expludeFields = [
     "address",
     "billingAddress",
@@ -47,6 +68,8 @@ export const saveCompanies = async (companies: any[]) => {
             delete companyData[key];
           }
         });
+
+        companyData.companyURL = companyData.companyURL ? companyData.companyURL.replace(/^http:\/\/|https:\/\//, '').split('/')[0].replace(/^www\./, '') : null;
 
         const newCompany = await db.company.create({
           data: companyData,
