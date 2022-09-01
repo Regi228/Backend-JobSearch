@@ -103,10 +103,6 @@ export class JobController {
     try {
       const { filters, fields, page, count, datasource } = body;
 
-      const whereFilters = normalizeFilters(filters);
-
-      console.log({ filters, whereFilters });
-
       const datasourceToEnum: Dictionary<Datasource> = {
         main: Datasource.main,
         bullhorn: Datasource.bullhorn,
@@ -115,12 +111,37 @@ export class JobController {
 
       const _datasource = datasource ? datasourceToEnum[datasource] : undefined;
 
+      const where: any = {
+        datasource: _datasource as any,
+      }
+      if (filters.expertise !== undefined) {
+        where.type = +filters.expertise;
+      }
+      if (filters.remoteAvailability) {
+        where.onSite = filters.remoteAvailability;
+      }
+      if (filters.yearsExperience !== undefined) {
+        where.yearsRequired = {
+          lte: +filters.yearsExperience,
+        };
+      }
+      if (filters.careerStatus) {
+        where.status = filters.careerStatus;
+      }
+      if (filters.search) {
+        where.OR = [
+          {
+            title: {
+              contains: filters.search,
+              mode: 'insensitive',
+            }
+          },
+        ];
+      }
+
       console.log({ count, page });
       const jobs = await db.job.findMany({
-        where: {
-          datasource: _datasource as any,
-          ...whereFilters,
-        },
+        where,
         take: count,
         skip: (count || 0) * (page || 0),
         include: {
@@ -129,7 +150,7 @@ export class JobController {
         },
       }); // TODO: assumes we are changing frontend to pass compatible fields and filters params
 
-      console.log({ jobs });
+      // console.log({ jobs });
 
       return {
         jobs: jobs.map((job) => {
