@@ -379,6 +379,7 @@ export class BullhornService {
             "clientBillRate",
             "clientContact",
             "clientCorporation",
+            "categories",
             // 'dateAdded',
             // 'dateClosed',
             // 'dateEnd',
@@ -455,8 +456,11 @@ export class BullhornService {
               externalID,
               clientContact,
               id,
+              categories,
               ...otherData
             } = d;
+
+            const categoryId = d.categories?.total === 0 ? null : d.categories?.data[0].id;
 
             return {
               ...otherData,
@@ -482,6 +486,8 @@ export class BullhornService {
               dateLastModified: d.dateLastModified,
               dateLastPublished: d.dateLastPublished,
               datasource: "bullhorn",
+              companyId: `bl-${d.clientCorporation?.id.toString()}`,
+              categoryId: categoryId
             };
           });
           if (!testMode) {
