@@ -168,6 +168,7 @@ export class CompanyController {
       const companies = await db.$queryRaw`
         SELECT
           gc.logo_url,
+          gc.linkedin_url,
           c.*,
           a.*
         FROM
