@@ -379,6 +379,7 @@ export class BullhornService {
             "clientBillRate",
             "clientContact",
             "clientCorporation",
+            "categories",
             // 'dateAdded',
             // 'dateClosed',
             // 'dateEnd',
@@ -455,8 +456,11 @@ export class BullhornService {
               externalID,
               clientContact,
               id,
+              categories,
               ...otherData
             } = d;
+
+            const categoryId = d.categories?.total === 0 ? null : d.categories?.data[0].id;
 
             return {
               ...otherData,
@@ -482,6 +486,8 @@ export class BullhornService {
               dateLastModified: d.dateLastModified,
               dateLastPublished: d.dateLastPublished,
               datasource: "bullhorn",
+              companyId: `bl-${d.clientCorporation?.id.toString()}`,
+              categoryId: categoryId
             };
           });
           if (!testMode) {
@@ -648,6 +654,7 @@ export class BullhornService {
             "comments",
             "companyName",
             "companyURL",
+            "category",
             // "customInt6",
             "dateAdded",
             "dateAvailable",
@@ -753,38 +760,45 @@ export class BullhornService {
         if (res.status === 200) {
           const { data, count } = res.data;
           total = res.data.total;
-          const updatedData = data.map((d: any) => ({
-            ...d,
-            id: `bl-${d.id}`,
-            address_address1: d.address?.address1 || null,
-            address_address2: d.address?.address2 || null,
-            address_city: d.address?.city || null,
-            address_state: d.address?.state || null,
-            address_zip: d.address?.zip || null,
-            address_country_id: d.address?.countryID || null,
-            leads: d.leads?.data.map((lead: any) => lead.id).join(" | "),
-            primarySkills: d.primarySkills?.data
-              .map((skill: any) => skill.name)
-              .join(" | "),
-            secondarySkills: d.secondarySkills?.data
-              .map((skill: any) => skill.name)
-              .join(" | "),
-            specialties: d.specialties?.data
-              .map((specialty: any) => specialty.name)
-              .join(" | "),
-            userDateAdded: new Date(d.userDateAdded),
-            dateAdded: new Date(d.dateAdded),
-            dateLastModified: new Date(d.dateLastModified),
-            externalId: d.externalID,
-            dateLastComment: new Date(d.dateLastComment),
-            dateOfBirth: new Date(d.dateOfBirth),
-            ethnicity: d.ethnicity || [],
-            recentClientList: d.recentClientList || [],
-            employmentPreference: d.employmentPreference || [],
-            dateAvailable: new Date(d.dateAvailable),
-            desiredLocations: d.desiredLocations || [],
-            degreeList: d.degreeList || []
-          }));
+          const updatedData = data.map((d: any) => {
+            const {
+              category,
+              ...otherData
+            } = d;
+            return {
+              ...otherData,
+              id: `bl-${d.id}`,
+              address_address1: d.address?.address1 || null,
+              address_address2: d.address?.address2 || null,
+              address_city: d.address?.city || null,
+              address_state: d.address?.state || null,
+              address_zip: d.address?.zip || null,
+              address_country_id: d.address?.countryID || null,
+              leads: d.leads?.data.map((lead: any) => lead.id).join(" | "),
+              primarySkills: d.primarySkills?.data
+                .map((skill: any) => skill.name)
+                .join(" | "),
+              secondarySkills: d.secondarySkills?.data
+                .map((skill: any) => skill.name)
+                .join(" | "),
+              specialties: d.specialties?.data
+                .map((specialty: any) => specialty.name)
+                .join(" | "),
+              userDateAdded: new Date(d.userDateAdded),
+              dateAdded: new Date(d.dateAdded),
+              dateLastModified: new Date(d.dateLastModified),
+              externalId: d.externalID,
+              dateLastComment: new Date(d.dateLastComment),
+              dateOfBirth: new Date(d.dateOfBirth),
+              ethnicity: d.ethnicity || [],
+              recentClientList: d.recentClientList || [],
+              employmentPreference: d.employmentPreference || [],
+              dateAvailable: new Date(d.dateAvailable),
+              desiredLocations: d.desiredLocations || [],
+              degreeList: d.degreeList || [],
+              categoryId: category.id
+            }
+          });
           if (!testMode) {
             console.log("\n\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
             const res = await saveCandidates(updatedData);

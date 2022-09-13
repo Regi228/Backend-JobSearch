@@ -26,7 +26,7 @@ model Category {
   dateAdded   DateTime?
   description String?
   enabled     Boolean   @default(true)
-  externalID  Int?
+  externalID  Int?      @unique
   occupation  String?
   type        String?
   score       Float?    @map("_score")
@@ -36,6 +36,7 @@ model Category {
 
   users User[] @relation("userCategory")
   jobs  Job[]  @relation("jobCategory")
+  candidates Candidate[] @relation("candidateCategory")
 }
 
 model History {
@@ -409,7 +410,7 @@ model Job {
   company Company? @relation("jobCompany", fields: [companyId], references: [id])
 
   categoryId Int?
-  category   Category? @relation("jobCategory", fields: [categoryId], references: [id])
+  category   Category? @relation("jobCategory", fields: [categoryId], references: [externalID])
 
   userSaved User[] @relation("userSavedJobs")
 
@@ -654,6 +655,9 @@ model Candidate {
   users     User[] @relation("userCandidate")
   userSaved User[] @relation("userSavedCandidates")
 
+  categoryId Int?
+  category   Category? @relation("candidateCategory", fields: [categoryId], references: [externalID])
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -688,7 +692,7 @@ model GetroCompany {
 }
 
 model GetroMember {
-  id                       String                @id @default(uuid())
+  id                       String    @id @default(uuid())
   avatar_url               String?
   bio                      String?
   dribbble_url             String?
