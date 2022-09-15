@@ -27,7 +27,7 @@ import {
   Operator,
 } from "../types/Common";
 import { User } from "../types/User";
-import { getDataSource } from "../utils";
+import { getDataSource, getFilterConditions } from "../utils";
 import db from "../utils/db";
 
 import {
@@ -163,7 +163,13 @@ export class CompanyController {
   @Post("/search")
   async searchByFilter(@Body() body: FilterBody) {
     try {
-      const { page, count } = body;
+      const { page, count, filters } = body;
+
+      const wheres = getFilterConditions(filters);
+
+      console.log({ wheres, filters });
+
+      console.log({ page, count })
 
       const companies = await db.$queryRaw`
         SELECT
@@ -175,6 +181,11 @@ export class CompanyController {
           "Company" c
           LEFT JOIN "GetroCompany" gc ON c."companyURL" = gc."domain"
           LEFT JOIN "Address" a ON c."addressId" = a."id"
+
+        WHERE 
+          c.name ILIKE ${filters[0].value ? `%${filters[0].value}%` : `%`}
+        ORDER BY
+          c.name
         OFFSET ${(count || 0) * (page || 0)}
         LIMIT ${count};
       `;
@@ -186,6 +197,7 @@ export class CompanyController {
       };
       return response;
     } catch (error) {
+      console.log(error);
       return {
         message: error,
       };
