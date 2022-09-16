@@ -27,7 +27,7 @@ import {
   Operator,
 } from "../types/Common";
 import { User } from "../types/User";
-import { getDataSource } from "../utils";
+import { getDataSource, getFilterConditions } from "../utils";
 import db from "../utils/db";
 
 import {
@@ -38,6 +38,7 @@ import {
 import { COORDINATOR } from "../utils/constant";
 import { sendCandidatesToEmployers } from "../services/EmailService";
 import { getCandidatesList } from "../services/Candidate";
+import { normalizeFilters } from "./JobController";
 
 @JsonController("/api/company")
 export class CompanyController {
@@ -163,29 +164,52 @@ export class CompanyController {
   @Post("/search")
   async searchByFilter(@Body() body: FilterBody) {
     try {
-      const { page, count } = body;
+      const { page, count, filters } = body;
 
-      const companies = await db.$queryRaw`
-        SELECT
-          gc.logo_url,
-          gc.linkedin_url,
-          c.*,
-          a.*
-        FROM
-          "Company" c
-          LEFT JOIN "GetroCompany" gc ON c."companyURL" = gc."domain"
-          LEFT JOIN "Address" a ON c."addressId" = a."id"
-        OFFSET ${(count || 0) * (page || 0)}
-        LIMIT ${count};
-      `;
+      // const companies = await db.$queryRaw`
+      //   SELECT
+      //     gc.logo_url,
+      //     gc.linkedin_url,
+      //     c.*,
+      //     a.*
+      //   FROM
+      //     "Company" c
+      //     LEFT JOIN "GetroCompany" gc ON c."companyURL" = gc."domain"
+      //     LEFT JOIN "Address" a ON c."addressId" = a."id"
+
+      //   WHERE 
+      //     c.name ILIKE ${filters[0].value ? `%${filters[0].value}%` : `%`}
+      //   ORDER BY
+      //     c.name
+      //   OFFSET ${(count || 0) * (page || 0)}
+      //   LIMIT ${count};
+      // `;
+
+      const wheres = normalizeFilters(filters)
+
+      const skip = (count || 0) * ((page - 1) || 0)
+
+      const companies = await db.company.findMany({
+        where: wheres,
+        take: count,
+        skip: skip < 0 ? 0 : skip,
+        orderBy: {
+          name: "asc",
+        }
+      })
+
+      const total = await db.company.count({
+        where: wheres
+      })
 
       const response = {
         companies: companies || [],
-        total: (companies as any)?.length,
+        total,
         message: null,
       };
       return response;
     } catch (error) {
+      console.log(error);
       return {
         message: error,
       };

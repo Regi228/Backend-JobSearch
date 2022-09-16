@@ -37,7 +37,7 @@ import {
 import { ALLOWED_GETRO_FILTERS } from "../types/Getro";
 import { ALLOWED_JOB_KEYS, JobKey } from "../types/Job";
 import { User } from "../types/User";
-import { consoleLog, getDataSource } from "../utils";
+import { consoleLog, getDataSource, getFilterConditions } from "../utils";
 import db from "../utils/db";
 import { JobFilter } from "../utils/FieldMatch";
 import {
@@ -171,45 +171,6 @@ export class JobController {
     }
   }
 
-  determineCondition = (
-    key: string,
-    value: string,
-    specialHandlers: Dictionary<(key: string, value: string) => string>,
-    nonStringFields: Set<string> = new Set()
-  ) => {
-    if (specialHandlers[key] != null) {
-      return specialHandlers[key](key, value);
-    } else if (nonStringFields.has(key) || typeof value !== "string") {
-      return `${key} = ${value}`;
-    } else {
-      return `LOWER(${key}) LIKE '%${value.toLowerCase()}%'`;
-    }
-  };
-
-  getFilterConditions = (
-    filters: AdvancedFilterOption[],
-    operator: Operator = "OR",
-    specialHandlers: Dictionary<(key: string, value: string) => string> = {},
-    nonStringFields: Set<string> = new Set()
-  ) => {
-    const conditions = filters.map((opt) => {
-      if (Array.isArray(opt.value)) {
-        const operator = opt.operator || "AND";
-        const baseCondition = (value: string) =>
-          this.determineCondition(
-            opt.key,
-            value,
-            specialHandlers,
-            nonStringFields
-          );
-        return opt.value.map(baseCondition).join(` ${operator} `);
-      } else {
-        return this.determineCondition(opt.key, opt.value, specialHandlers);
-      }
-    });
-    return conditions.join(` ${operator} `);
-  };
-
   @Authorized()
   // TODO: Extract all of these query/filter logic into its own service
   async getJobsByFilterFromMain(
@@ -238,7 +199,7 @@ export class JobController {
         `LOWER(${companyAlias}.name) LIKE '%${value.toLowerCase()}%'`,
     };
 
-    const condition = this.getFilterConditions(
+    const condition = getFilterConditions(
       _filters,
       operator,
       specialHandlers
@@ -277,7 +238,7 @@ export class JobController {
     );
     const _fields = filteredFields?.length ? filteredFields.join(", ") : "*";
 
-    const condition = this.getFilterConditions(_filters, operator);
+    const condition = getFilterConditions(_filters, operator);
     const dataset = DATASET_GETRO;
     const table = Tables.JOBS;
 
@@ -309,7 +270,7 @@ export class JobController {
         key: JobFilter.bullhorn[filter.key],
         value: filter.value,
       }));
-      const _condition = this.getFilterConditions(
+      const _condition = getFilterConditions(
         _filters,
         operator,
         _specialHandlers

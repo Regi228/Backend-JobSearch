@@ -1,7 +1,8 @@
 import { v4 as uuid4 } from 'uuid';
+import { Dictionary } from "typed-two-way-map";
 import config from '../config';
 import { BigQueryService } from "../services/BigQueryService";
-import { DataSource } from "../types/Common";
+import { AdvancedFilterOption, DataSource, Operator } from "../types/Common";
 import { CITY_INCLUDE_KEYS_REGEX, JOB_EXCLUDE_KEYS_REGEX } from './constant';
 
 export const isExistByID = async (id: string, datset: string, table: string) => {
@@ -86,3 +87,42 @@ export const justifyData = (data: any, keys: string[], excludeKeys: string[] = [
         };
     }, {});
 }
+
+export const getFilterConditions = (
+    filters: AdvancedFilterOption[],
+    operator: Operator = "OR",
+    specialHandlers: Dictionary<(key: string, value: string) => string> = {},
+    nonStringFields: Set<string> = new Set()
+  ) => {
+    const conditions = filters.map((opt) => {
+      if (Array.isArray(opt.value)) {
+        const operator = opt.operator || "AND";
+        const baseCondition = (value: string) =>
+          determineCondition(
+            opt.key,
+            value,
+            specialHandlers,
+            nonStringFields
+          );
+        return opt.value.map(baseCondition).join(` ${operator} `);
+      } else {
+        return determineCondition(opt.key, opt.value, specialHandlers);
+      }
+    });
+    return conditions.join(` ${operator} `);
+  };
+
+export const determineCondition = (
+    key: string,
+    value: string,
+    specialHandlers: Dictionary<(key: string, value: string) => string>,
+    nonStringFields: Set<string> = new Set()
+  ) => {
+    if (specialHandlers[key] != null) {
+      return specialHandlers[key](key, value);
+    } else if (nonStringFields.has(key) || typeof value !== "string") {
+      return `${key} = ${value}`;
+    } else {
+      return `LOWER(${key}) LIKE '%${value.toLowerCase()}%'`;
+    }
+  };
