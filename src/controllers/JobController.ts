@@ -139,16 +139,27 @@ export class JobController {
         ];
       }
 
+      const skip = (count || 0) * ((page - 1) || 0)
+
       console.log({ count, page });
-      const jobs = await db.job.findMany({
+      const jobPromise = db.job.findMany({
         where,
         take: count,
-        skip: (count || 0) * (page || 0),
+        skip: skip < 0 ? 0 : skip,
         include: {
           company: true,
           category: true,
         },
+        orderBy: {
+          createdAt: "desc",
+        }
       }); // TODO: assumes we are changing frontend to pass compatible fields and filters params
+
+      const totalPromise = db.job.count({
+        where,
+      });
+
+      const [jobs, total] = await Promise.all([jobPromise, totalPromise]);
 
       // console.log({ jobs });
 
@@ -160,7 +171,7 @@ export class JobController {
             company_logo: job.company?.logo,
           };
         }),
-        total: jobs?.length,
+        total,
         message: null,
       };
     } catch (error) {
