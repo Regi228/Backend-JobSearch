@@ -189,7 +189,7 @@ export class CompanyController {
 
       const skip = (count || 0) * ((page - 1) || 0)
 
-      const companies = await db.company.findMany({
+      const companiesPromise = db.company.findMany({
         where: wheres,
         take: count,
         skip: skip < 0 ? 0 : skip,
@@ -198,9 +198,11 @@ export class CompanyController {
         }
       })
 
-      const total = await db.company.count({
+      const totalPromise = db.company.count({
         where: wheres
       })
+
+      const [companies, total] = await Promise.all([companiesPromise, totalPromise])
 
       const response = {
         companies: companies || [],
