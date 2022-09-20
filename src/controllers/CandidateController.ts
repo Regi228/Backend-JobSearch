@@ -76,21 +76,34 @@ export class CandidateController {
   @Post("/search")
   async searchByFilters(@Body() body: FilterBody) {
     try {
-      const { page, count } = body;
+      const { page, count, filters } = body;
+
+      const skip = (count || 0) * ((page - 1) || 0)
+
+      const where = normalizeFilters(filters);
 
       // TODO: assuming filters and fields format
-      const candidates = await db.candidate.findMany({
+      const candidatesPromise = db.candidate.findMany({
         take: count || 100,
-        skip: (count || 0) * (page || 0),
+        skip: skip < 0 ? 0 : skip,
         include: {
           category: true
         },
+        where,
+        orderBy: {
+          firstName: "asc",
+        }
       });
+
+      const totalPromise = db.candidate.count({where});
+
+      const [candidates, total] = await Promise.all([candidatesPromise, totalPromise]);
 
       candidates?.forEach((candidate) => clearPassword(candidate));
 
       return {
         candidates: candidates || [],
+        total,
       };
     } catch (error) {
       console.log(error);
