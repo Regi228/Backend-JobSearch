@@ -10,8 +10,10 @@ import {
 } from "../utils/BullhornCrud";
 import fs from "fs";
 import { checkForJobFilter, sleep } from "../utils";
+import db from "../utils/db";
 import { User } from "../types/User";
 import { Job } from "prisma/prisma-client";
+import { sendEmail } from "./EmailService";
 
 export class BullhornService {
   public static client: BullhornService | null = null;
@@ -997,6 +999,70 @@ export class BullhornService {
     } catch (error: any) {
       console.log(error.message);
       return null;
+    }
+  }
+
+  async getJobPostSubscription(
+    maxEvents = 10,
+  ): Promise<any> {
+    console.log("\n***** NewJobOrderSubscription *****");
+    try {
+      const getQuery = queryString.stringify({
+        BhRestToken: this.BhRestToken,
+        maxEvents: maxEvents
+      });
+      const url = `${this.restUrl}event/subscription/jobOrderSubscription?${getQuery}`;
+      const { data } = await axios.get(url, {
+        headers: {
+          "Content-Type": "application/json;charset=UTF-8",
+          Accept: "*/*",
+        },
+      });
+      const newCreatedJobs = data.events?.filter((event: any) => event.entityEventType === 'INSERTED' && event.entityName === 'JobOrder');
+      for (const job of newCreatedJobs) {
+        const jobQuery = queryString.stringify({
+          BhRestToken: this.BhRestToken,
+          query: `id:${job.entityId}`,
+          fields: 'title,description,skillList,skills'
+        });
+        const jobUrl = `${this.restUrl}search/JobOrder?${jobQuery}`;
+        const { data } = await axios.get(jobUrl, {
+          headers: {
+            "Content-Type": "application/json;charset=UTF-8",
+            Accept: "*/*",
+          },
+        });
+        console.log('new job detail: ', JSON.stringify(data));
+        if (data.data.length) {
+          const jobDetail = data.data[0];
+          const skills = jobDetail.skills.data;
+          if (skills.length) {
+            const whereQuery: any = [];
+            skills.forEach((skill: any) => {
+              whereQuery.push({
+                primarySkills: {
+                  contains: skill.name,
+                  mode: 'insensitive'
+                }
+              })
+            })
+            const candidates = await db.candidate.findMany({
+              where: {
+                OR: whereQuery
+              },
+              select: {
+                email: true,
+              }
+            })
+            const emails = candidates.map(candidate => candidate.email)
+            await sendEmail(['alan@aerovision.io'], `New job "${jobDetail.title}" posted`, 'new-job-posted', { title: jobDetail.title }) // Should replace 'alan@aerovision.io' with candidates emails
+            console.log('email sent');
+          }
+        }
+      }
+    } catch (error: any) {
+      console.log(error.message, "\nrepeatNumber =");
+      await this.getNewAccessToken();
     }
   }
 }
