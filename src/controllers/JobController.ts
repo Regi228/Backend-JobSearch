@@ -111,37 +111,14 @@ export class JobController {
 
       const _datasource = datasource ? datasourceToEnum[datasource] : undefined;
 
+      const _filters = normalizeFilters(filters)
       const where: any = {
         datasource: _datasource as any,
-      }
-      if (filters.expertise !== undefined) {
-        where.type = +filters.expertise;
-      }
-      if (filters.remoteAvailability) {
-        where.onSite = filters.remoteAvailability;
-      }
-      if (filters.yearsExperience !== undefined) {
-        where.yearsRequired = {
-          lte: +filters.yearsExperience,
-        };
-      }
-      if (filters.careerStatus) {
-        where.status = filters.careerStatus;
-      }
-      if (filters.search) {
-        where.OR = [
-          {
-            title: {
-              contains: filters.search,
-              mode: 'insensitive',
-            }
-          },
-        ];
+        ..._filters,
       }
 
       const skip = (count || 0) * ((page - 1) || 0)
 
-      console.log({ count, page });
       const jobPromise = db.job.findMany({
         where,
         take: count,
@@ -367,18 +344,32 @@ export class JobController {
   }
 }
 
-export const normalizeFilters = (filters: any[]) => {
+export const normalizeFilters = (filters: any) => {
   const filterObj: any = {};
-  filters.forEach(({ key, value }) => {
-    if (typeof value === "string") {
-      filterObj[key] = {
-        contains: value,
-        mode: "insensitive",
-      };
-    } else {
-      filterObj[key] = value;
-    }
-  });
+  if(Array.isArray(filters)) {
+    filters.forEach(({ key, value }) => {
+      filterObj[key] = normalizeValue(value);
+    });
+  } else {
+    Object.keys(filters).forEach((key) => {
+      filterObj[key] = normalizeValue(filters[key]);
+    });
+  }
 
   return filterObj;
 };
+
+const normalizeValue = (value: any) => {
+  if (typeof value === "string") {
+    return {
+      contains: value,
+      mode: "insensitive",
+    };
+  } else if(Array.isArray(value)) {
+    return {
+      in: value,
+    }
+  } else {
+    return value;
+  }
+}
