@@ -166,25 +166,6 @@ export class CompanyController {
     try {
       const { page, count, filters } = body;
 
-      // const companies = await db.$queryRaw`
-      //   SELECT
-      //     gc.logo_url,
-      //     gc.linkedin_url,
-      //     c.*,
-      //     a.*
-      //   FROM
-      //     "Company" c
-      //     LEFT JOIN "GetroCompany" gc ON c."companyURL" = gc."domain"
-      //     LEFT JOIN "Address" a ON c."addressId" = a."id"
-
-      //   WHERE 
-      //     c.name ILIKE ${filters[0].value ? `%${filters[0].value}%` : `%`}
-      //   ORDER BY
-      //     c.name
-      //   OFFSET ${(count || 0) * (page || 0)}
-      //   LIMIT ${count};
-      // `;
-
       const wheres = normalizeFilters(filters)
 
       const skip = (count || 0) * ((page - 1) || 0)
