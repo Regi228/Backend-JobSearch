@@ -4,7 +4,7 @@ export const COMPANY = 'company';
 export const ROLES = [COORDINATOR, CANDIDATE, COMPANY];
 
 const job_filter_exclude_keys = [
-    "academic",
+  "academic",
   "adjudication",
   "admissions",
   "admitting",
@@ -445,15 +445,68 @@ const job_filter_exclude_keys = [
 ];
 
 const city_filter_include_keys = [
-    "Bixby,OK",
-    "Broken Arrow,OK",
-    "Jenks,OK",
-    "Owasso,OK",
-    "Remote",
-    "Sapulpa,OK",
-    "Tulsa,OK"
+  "Bixby,OK",
+  "Broken Arrow,OK",
+  "Jenks,OK",
+  "Owasso,OK",
+  "Remote",
+  "Sapulpa,OK",
+  "Tulsa,OK"
 ];
 
 
 export const JOB_EXCLUDE_KEYS_REGEX = new RegExp(`(${job_filter_exclude_keys.join('|')})`, 'gi');
 export const CITY_INCLUDE_KEYS_REGEX = new RegExp(`(${city_filter_include_keys.join('|')})`, 'gi');
+
+export const JOB_FIELDS = [
+  "id",
+  "address",
+  "benefits",
+  "billRateCategoryID",
+  "bonusPackage",
+  "certificationList",
+  "clientBillRate",
+  "clientContact",
+  "clientCorporation",
+  "categories",
+  "degreeList",
+  "description",
+  "durationWeeks",
+  "educationDegree",
+  "employmentType",
+  "externalID",
+  "feeArrangement",
+  "hoursOfOperation",
+  "hoursPerWeek",
+  "interviews",
+  "isClientEditable",
+  "isDeleted",
+  "isInterviewRequired",
+  "isJobcastPublished",
+  "isOpen",
+  "isPublic",
+  "location",
+  "markUpPercentage",
+  "numOpenings",
+  "onSite",
+  "owner",
+  "payRate",
+  "publicDescription",
+  "publishedZip",
+  "reasonClosed",
+  "reportTo",
+  "reportToClientContact",
+  "salary",
+  "salaryUnit",
+  "skillList",
+  "source",
+  "startDate",
+  "status",
+  "taxRate",
+  "taxStatus",
+  "title",
+  "travelRequirements",
+  "type",
+  "willRelocate",
+  "yearsRequired",
+]

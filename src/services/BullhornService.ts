@@ -14,6 +14,7 @@ import db from "../utils/db";
 import { User } from "../types/User";
 import { Job } from "prisma/prisma-client";
 import { sendEmail } from "./EmailService";
+import { JOB_FIELDS } from "../utils/constant";
 
 export class BullhornService {
   public static client: BullhornService | null = null;
@@ -371,64 +372,7 @@ export class BullhornService {
       try {
         const query = queryString.stringify({
           BhRestToken: this.BhRestToken,
-          fields: [
-            "id",
-            "address",
-            "benefits",
-            "billRateCategoryID",
-            "bonusPackage",
-            "certificationList",
-            "clientBillRate",
-            "clientContact",
-            "clientCorporation",
-            "categories",
-            // 'dateAdded',
-            // 'dateClosed',
-            // 'dateEnd',
-            // 'dateLastExported',
-            // 'dateLastModified',
-            // 'dateLastPublished',
-            "degreeList",
-            "description",
-            "durationWeeks",
-            "educationDegree",
-            "employmentType",
-            "externalID",
-            "feeArrangement",
-            "hoursOfOperation",
-            "hoursPerWeek",
-            "interviews",
-            "isClientEditable",
-            "isDeleted",
-            "isInterviewRequired",
-            "isJobcastPublished",
-            "isOpen",
-            "isPublic",
-            "location",
-            "markUpPercentage",
-            "numOpenings",
-            "onSite",
-            "owner",
-            "payRate",
-            "publicDescription",
-            "publishedZip",
-            "reasonClosed",
-            "reportTo",
-            "reportToClientContact",
-            "salary",
-            "salaryUnit",
-            "skillList",
-            "source",
-            "startDate",
-            "status",
-            "taxRate",
-            "taxStatus",
-            "title",
-            "travelRequirements",
-            "type",
-            "willRelocate",
-            "yearsRequired",
-          ].join(","),
+          fields: JOB_FIELDS.join(","),
           query: "isDeleted: 0",
           start: offset,
           count,
@@ -442,65 +386,11 @@ export class BullhornService {
           },
         });
         console.log(url);
-
-        const makeListArray = (val: string | undefined) => {
-          if (!val) return [];
-          return val?.toString().replace(", ", ",").split(",");
-        };
+        
         if (res.status === 200) {
           const { data } = res.data;
           total = res.data.total;
-          const updatedData: Job[] = data.map((d: any) => {
-            const {
-              owner,
-              isClientEditable,
-              feeArrangement,
-              externalID,
-              clientContact,
-              id,
-              categories,
-              ...otherData
-            } = d;
-
-            const categoryId = d.categories?.total === 0 ? null : d.categories?.data[0].id;
-
-            return {
-              ...otherData,
-              skillList: makeListArray(d.skillList),
-              certificationList: makeListArray(d.certificationList),
-              degreeList: makeListArray(d.degreeList),
-              isPublic: Boolean(d.isPublic),
-              externalId: `bl-${d.id}`,
-              country_id: d.address?.countryID?.toString() || null,
-              address1: d.address?.address1 || null,
-              address2: d.address?.address2 || null,
-              city: d.address?.city || null,
-              state: d.address?.state || null,
-              zip: d.address?.zip || null,
-              clientContactID: d.clientContact?.id.toString(),
-              clientCorporationID: d.clientCorporation?.id.toString(),
-              interviews: d.interviews?.total || 0,
-              ownerID: d.owner?.id?.toString(),
-              dateAdded: d.dateAdded,
-              dateClosed: d.dateClosed,
-              dateEnd: d.date_end,
-              dateLastExported: d.dateLastExported,
-              dateLastModified: d.dateLastModified,
-              dateLastPublished: d.dateLastPublished,
-              datasource: "bullhorn",
-              companyId: `bl-${d.clientCorporation?.id.toString()}`,
-              categoryId: categoryId
-            };
-          });
-          if (!testMode) {
-            for (const job of updatedData) {
-              console.log("\n\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
-              const res = await saveJobs([job]);
-              if (res === -1) {
-                return;
-              }
-            }
-          }
+          this.saveJobFunc(data);
           if (total <= offset) break;
           offset += count;
           repeatErr = 0;
@@ -514,6 +404,65 @@ export class BullhornService {
         console.log(error.message, "\nrepeatNumber =", repeatErr);
         await this.getNewAccessToken();
         repeatErr++;
+      }
+    }
+  }
+
+  makeListArray = (val: string | undefined) => {
+    if (!val) return [];
+    return val?.toString().replace(", ", ",").split(",");
+  };
+
+  async saveJobFunc (data: any, testMode = false) {
+    const updatedData: Job[] = data.map((d: any) => {
+      const {
+        owner,
+        isClientEditable,
+        feeArrangement,
+        externalID,
+        clientContact,
+        id,
+        categories,
+        ...otherData
+      } = d;
+
+      const categoryId = d.categories?.total === 0 ? null : d.categories?.data[0].id;
+
+      return {
+        ...otherData,
+        skillList: this.makeListArray(d.skillList),
+        certificationList: this.makeListArray(d.certificationList),
+        degreeList: this.makeListArray(d.degreeList),
+        isPublic: Boolean(d.isPublic),
+        externalId: `bl-${d.id}`,
+        country_id: d.address?.countryID?.toString() || null,
+        address1: d.address?.address1 || null,
+        address2: d.address?.address2 || null,
+        city: d.address?.city || null,
+        state: d.address?.state || null,
+        zip: d.address?.zip || null,
+        clientContactID: d.clientContact?.id.toString(),
+        clientCorporationID: d.clientCorporation?.id.toString(),
+        interviews: d.interviews?.total || 0,
+        ownerID: d.owner?.id?.toString(),
+        dateAdded: d.dateAdded,
+        dateClosed: d.dateClosed,
+        dateEnd: d.date_end,
+        dateLastExported: d.dateLastExported,
+        dateLastModified: d.dateLastModified,
+        dateLastPublished: d.dateLastPublished,
+        datasource: "bullhorn",
+        companyId: `bl-${d.clientCorporation?.id.toString()}`,
+        categoryId: categoryId
+      };
+    });
+    if (!testMode) {
+      for (const job of updatedData) {
+        console.log("\n\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+        const res = await saveJobs([job]);
+        if (res === -1) {
+          return;
+        }
       }
     }
   }
@@ -1019,11 +968,14 @@ export class BullhornService {
         },
       });
       const newCreatedJobs = data.events?.filter((event: any) => event.entityEventType === 'INSERTED' && event.entityName === 'JobOrder');
+      if (newCreatedJobs.length) {
+        this.getJobs(false, 50);
+      }
       for (const job of newCreatedJobs) {
         const jobQuery = queryString.stringify({
           BhRestToken: this.BhRestToken,
           query: `id:${job.entityId}`,
-          fields: 'title,description,skillList,skills'
+          fields: `${JOB_FIELDS.join(",")},skills`
         });
         const jobUrl = `${this.restUrl}search/JobOrder?${jobQuery}`;
         const { data } = await axios.get(jobUrl, {
@@ -1035,6 +987,7 @@ export class BullhornService {
         console.log('new job detail: ', JSON.stringify(data));
         if (data.data.length) {
           const jobDetail = data.data[0];
+          // Send email based on skills
           const skills = jobDetail.skills.data;
           if (skills.length) {
             const whereQuery: any = [];
@@ -1058,6 +1011,9 @@ export class BullhornService {
             await sendEmail(['alan@aerovision.io'], `New job "${jobDetail.title}" posted`, 'new-job-posted', { title: jobDetail.title }) // Should replace 'alan@aerovision.io' with candidates emails
             console.log('email sent');
           }
+
+          // Save new job in DB
+          this.saveJobFunc([jobDetail])
         }
       }
     } catch (error: any) {

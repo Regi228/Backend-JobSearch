@@ -103,6 +103,7 @@ export const saveJobs = async (jobs: any[]) => {
     "dateLastModified",
     "dateLastPublished",
     "startDate", //
+    "skills",
   ];
   try {
     for (const job of jobs) {
