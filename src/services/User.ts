@@ -407,17 +407,15 @@ export const getLandingPageStats = async () => {
   }
 };
 
-export const recovery = async (email: string, name: string) => {
+export const recovery = async (email: string) => {
   try {
-    if (isNullOrEmpty(name))
-      return { result: false, error: "name is required" };
 
     const user = await findUserByEmail(email);
     if (!user) return { result: false, error: "User does not exist" };
 
     const token = CreateJwtToken(user.email, "", "", "", "");
 
-    await sendResetPassword(email, name, token);
+    await sendResetPassword(email, user.firstname, token);
 
     return { result: true };
   } catch (error) {
