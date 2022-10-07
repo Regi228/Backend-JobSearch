@@ -111,9 +111,9 @@ export class UserController {
   }
 
   @Post("/account-recovery")
-  async accountRecovery(@Body() body: { email: string; name: string }) {
-    const { email, name } = body;
-    return await recovery(email, name);
+  async accountRecovery(@Body() body: { email: string }) {
+    const { email } = body;
+    return await recovery(email);
   }
 
   @Authorized()
