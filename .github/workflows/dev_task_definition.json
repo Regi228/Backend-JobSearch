@@ -28,6 +28,74 @@
                 {
                     "name": "CHOKIDAR_USEPOLLING", 
                     "value": "true"
+                },
+                {
+                    "name": "PORT", 
+                    "value": "5000"
+                },
+                {
+                    "name": "PROJECT_ID", 
+                    "value": "aerovision-338218"
+                },
+                {
+                    "name": "DATABASE_URL", 
+                    "value": "{SECRET_DATABASE_URL}"
+                },
+                {
+                    "name": "DATASET_BULLHORN", 
+                    "value": "inTulsa_Bullhorn"
+                },
+                {
+                    "name": "DATASET_GETRO", 
+                    "value": "inTulsa_Getro"
+                },
+                {
+                    "name": "DATASET_MAIN", 
+                    "value": "inTulsa_Main"
+                },
+                {
+                    "name": "AUTH_SECRET", 
+                    "value": "{SECRET_AUTH_SECRET}"
+                },
+                {
+                    "name": "GETRO_EMAIL", 
+                    "value": "{SECRET_GETRO_EMAIL}"
+                },
+                {
+                    "name": "GETRO_PASSWORD", 
+                    "value": "{SECRET_GETRO_PASSWORD}"
+                },
+                {
+                    "name": "BULLHORN_CLIENT_ID", 
+                    "value": "{SECRET_BULLHORN_CLIENT_ID}"
+                },
+                {
+                    "name": "BULLHORN_CLIENT_SECRET", 
+                    "value": "{SECRET_BULLHORN_CLIENT_SECRET}"
+                },
+                {
+                    "name": "BULLHORN_API_USERNAME", 
+                    "value": "{SECRET_BULLHORN_API_USERNAME}"
+                },
+                {
+                    "name": "BULLHORN_API_PASSWORD", 
+                    "value": "{SECRET_BULLHORN_API_PASSWORD}"
+                },
+                {
+                    "name": "SENDGRID_KEY", 
+                    "value": "{SECRET_SENDGRID_KEY}"
+                },
+                {
+                    "name": "SENDGRID_SECRET", 
+                    "value": "{SECRET_SENDGRID_SECRET}"
+                },
+                {
+                    "name": "MAIL_SENDER_EMAIL", 
+                    "value": "Support@iDENTIFY.tech"
+                },
+                {
+                    "name": "FRONTEND_URL", 
+                    "value": "http://localhost:3000"
                 }
             ]
         }

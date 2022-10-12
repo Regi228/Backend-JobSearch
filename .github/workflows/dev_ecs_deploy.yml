@@ -34,6 +34,24 @@ jobs:
       id: login-ecr
       uses: aws-actions/amazon-ecr-login@v1
 
+    - name: Add secrets to task definition
+      uses: cschleiden/replace-tokens@v1
+      with:
+        files: ${{ env.ECS_TASK_DEFINITION }}
+        tokenPrefix: '{'
+        tokenSuffix: '}'
+      env:
+        SECRET_DATABASE_URL: ${{ secrets.DEV_DATABASE_URL }}
+        SECRET_AUTH_SECRET: ${{ secrets.DEV_AUTH_SECRET }}
+        SECRET_GETRO_EMAIL: ${{ secrets.DEV_GETRO_EMAIL }}
+        SECRET_GETRO_PASSWORD: ${{ secrets.DEV_GETRO_PASSWORD }}
+        SECRET_BULLHORN_CLIENT_ID: ${{ secrets.DEV_BULLHORN_CLIENT_ID }}
+        SECRET_BULLHORN_CLIENT_SECRET: ${{ secrets.DEV_BULLHORN_CLIENT_SECRET }}
+        SECRET_BULLHORN_API_USERNAME: ${{ secrets.DEV_BULLHORN_API_USERNAME }}
+        SECRET_BULLHORN_API_PASSWORD: ${{ secrets.DEV_BULLHORN_API_PASSWORD }}
+        SECRET_SENDGRID_KEY: ${{ secrets.DEV_SENDGRID_KEY }}
+        SECRET_SENDGRID_SECRET: ${{ secrets.SENDGRID_SECRET }}
+        
     - name: Build, tag, and push image to Amazon ECR
       id: build-image
       env:
