@@ -50,7 +50,7 @@ jobs:
         SECRET_BULLHORN_API_USERNAME: ${{ secrets.DEV_BULLHORN_API_USERNAME }}
         SECRET_BULLHORN_API_PASSWORD: ${{ secrets.DEV_BULLHORN_API_PASSWORD }}
         SECRET_SENDGRID_KEY: ${{ secrets.DEV_SENDGRID_KEY }}
-        SECRET_SENDGRID_SECRET: ${{ secrets.SENDGRID_SECRET }}
+        SECRET_SENDGRID_SECRET: ${{ secrets.DEV_SENDGRID_SECRET }}
         
     - name: Build, tag, and push image to Amazon ECR
       id: build-image
@@ -61,7 +61,7 @@ jobs:
         # Build a docker container and
         # push it to ECR so that it can
         # be deployed to ECS.
-        docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+        docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG --build-arg DATABASE_URL=${{ secrets.DEV_DATABASE_URL }} .
         docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
         echo "::set-output name=image::$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
     - name: Fill in the new image ID in the Amazon ECS task definition
