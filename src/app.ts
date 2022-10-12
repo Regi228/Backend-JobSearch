@@ -6,7 +6,6 @@ import path from "path";
 import bodyParser from "body-parser";
 import cors from "cors";
 import { NextFunction } from "connect";
-import setupCronJobs from "./cronjobs";
 import { VerifyJwtToken } from "./utils/jwtUtils";
 import { findUserByEmail } from "./services/User";
 import multer from "multer";
@@ -124,10 +123,6 @@ useExpressServer(app, {
 app.listen(port, function () {
   console.log(`App is listening on port ${port} !`);
 });
-
-if (config.enableCronJobs === "true") {
-  setupCronJobs();
-}
 
 // Without the following method Express will not be able to serialize BigInts for responses
 (BigInt.prototype as any).toJSON = function () {
