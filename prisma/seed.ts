@@ -133,11 +133,6 @@ async function seedCategories() {
         enabled: true,
         externalID: 2000101,
       },
-      {
-        name: "Talent Network",
-        enabled: true,
-        externalID: 2000217,
-      },
     ],
   });
 }
