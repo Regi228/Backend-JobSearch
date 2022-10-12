@@ -52,15 +52,71 @@ export class UserController {
     return { result, error };
   }
 
+  /**
+   * No-auth route for register page
+   * @param user 
+   * @returns 
+   */
   @Post("/register")
   async register(@Body() user: User) {
     let data = { ...user };
 
-    if (user.role === COORDINATOR) {
+    if (user.role === CANDIDATE) {
+      try {
+        const res = await (
+          await BullhornService.getClient()
+        ).syncUserTppToBullhorn(user);
+        if (res && res.changedEntityId) {
+          console.log("changedEntityId", res.changedEntityId);
+          data = { ...data, externalId: res.changedEntityId };
+        }
+      } catch (error) {
+        console.error("error syncing to BH");
+        console.error(error);
+      }
+      const { result, error } = await register(data);
+      return {
+        result,
+        error,
+      };
+    } else {
       return {
         result: false,
-        error:
-          "Only coordinators can make registration requests for other coordinators",
+        error: `Invalid user type specified for candidate-only register route: ${user.role}`,
+      }
+    }
+  }
+
+  /**
+   * Coordinator-only route to add users depending on type
+   * @param authUser 
+   * @param user 
+   * @returns 
+   */
+  @Authorized()
+  @Post("/add-user")
+  async addUser(@CurrentUser() authUser: User, @Body() user: User) {
+    let data = { ...user };
+    if (authUser.role !== COORDINATOR) {
+      return {
+        result: false,
+        error: "Only coordinators can add other users",
+      };
+    }
+    
+    const validRoles = [COORDINATOR, CANDIDATE, COMPANY]; 
+    if (!validRoles.includes(user.role)) {
+      return {
+        result: false,
+        error: `Invalid role specified: ${user.role}`,
+      };
+    }
+
+    if (user.role === COORDINATOR) {
+      const { result, error } = await register(data);
+      return {
+        result,
+        error,
       };
     }
     try {
