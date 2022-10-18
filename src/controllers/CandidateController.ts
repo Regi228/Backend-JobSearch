@@ -19,9 +19,11 @@ import { JobFilter, USER_FILTER } from "../utils/FieldMatch";
 import { getSavedJobs, saveJob } from "../utils/MainCrud";
 import { clearPassword } from "../utils/password";
 import { COORDINATOR } from "../utils/constant";
-import { sendJobsToCandidates } from "../services/EmailService";
+import { sendEmail, sendJobsToCandidates } from "../services/EmailService";
 import { getJobsList } from "../services/Job";
 import { normalizeFilters } from "./JobController";
+import { Dictionary } from "typed-two-way-map";
+import e from "express";
 
 @JsonController("/api/candidate")
 export class CandidateController {
@@ -76,24 +78,43 @@ export class CandidateController {
   @Post("/search")
   async searchByFilters(@Body() body: FilterBody) {
     try {
-      const { page, count, filters } = body;
+      const { page, count, filters, fields } = body;
 
       const skip = (count || 0) * ((page - 1) || 0)
 
       const where = normalizeFilters(filters);
 
-      // TODO: assuming filters and fields format
-      const candidatesPromise = db.candidate.findMany({
-        take: count || 100,
-        skip: skip < 0 ? 0 : skip,
-        include: {
-          category: true
-        },
-        where,
-        orderBy: {
-          firstName: "asc",
-        }
-      });
+      let candidatesPromise;
+      if(fields){
+        const _fields: Dictionary<boolean> = {}
+        fields.forEach((field: string) => {
+          _fields[field] = true
+        })
+        candidatesPromise = db.candidate.findMany({
+          where,
+          skip: skip < 0 ? 0 : skip,
+          take: count,
+          select: {
+            id: true,
+            ..._fields
+          },
+          orderBy: {
+            firstName: "asc",
+          }
+        });
+      }else{
+        candidatesPromise = db.candidate.findMany({
+          take: count || 100,
+          skip: skip < 0 ? 0 : skip,
+          include: {
+            category: true,
+          },
+          where,
+          orderBy: {
+            firstName: "asc",
+          }
+        });
+      }
 
       const totalPromise = db.candidate.count({where});
 
@@ -137,10 +158,10 @@ export class CandidateController {
   }
 
   @Authorized()
-  @Put("/send_jobs_to_candidates")
-  async send_jobs_to_candidates(
+  @Post("/sendJobs")
+  async sendJobs(
     @CurrentUser() authUser: User,
-    @Body() body: { jobs_ids: string[]; candidates_emails: string[] }
+    @Body() body: { jobIds: string[]; candidateIds: string[] }
   ): Promise<any> {
     if (authUser.role !== COORDINATOR) {
       return {
@@ -149,14 +170,46 @@ export class CandidateController {
       };
     }
     try {
-      const jobs_list = await getJobsList(body.jobs_ids);
+      const jobsPromise = getJobsList(body.jobIds);
+      const candidatesPromise = db.candidate.findMany({
+        where: {
+          id: {
+            in: body.candidateIds,
+          },
+        },
+      });
+
+      const [jobs, candidates] = await Promise.all([
+        jobsPromise,
+        candidatesPromise,
+      ]);
+
+      const candidatesWithEmail = candidates.filter(
+        (candidate) => candidate.email
+      );
+
+      let result;
+      if(process.env.SEND_EMAILS_TO_CANDIDATES === "true") {
+        const candidateEmails = candidatesWithEmail.map((candidate) => candidate.email!);
+        result = await sendJobsToCandidates(jobs, candidateEmails);
+      }else{
+        console.log("Sending emails to candidates is disabled");
+        console.log({ candidatesWithEmail });
+        if(!process.env.TEST_SEND_EMAILS_TO){
+          result = true
+        }else{
+          const testSendTo = process.env.TEST_SEND_EMAILS_TO.split(",")
+          result = await sendJobsToCandidates(jobs, testSendTo);
+        }
+      }
+ 
       return {
-        result: await sendJobsToCandidates(jobs_list, body.candidates_emails),
+        result
       };
     } catch (error) {
       return {
         result: false,
-        error: "Please check email, email maybe invalid one",
+        error: "Please check email, jobIds and candidateIds",
       };
     }
   }

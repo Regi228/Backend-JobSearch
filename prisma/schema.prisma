@@ -534,6 +534,8 @@ model User {
 
   disability String?
 
+  veteran String?
+
   avatar String?
 
   occupation String?
@@ -595,6 +597,8 @@ model Candidate {
 
   firstName String?
   lastName  String?
+
+  title     String?
 
   gender        String?
   hourlyRate    Int?
