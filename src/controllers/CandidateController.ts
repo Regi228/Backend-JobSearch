@@ -189,8 +189,10 @@ export class CandidateController {
       );
 
       let result;
+      let sentTo;
       if(process.env.SEND_EMAILS_TO_CANDIDATES === "true") {
         const candidateEmails = candidatesWithEmail.map((candidate) => candidate.email!);
+        sentTo = candidateEmails;
         result = await sendJobsToCandidates(jobs, candidateEmails);
       }else{
         console.log("Sending emails to candidates is disabled");
@@ -199,8 +201,26 @@ export class CandidateController {
           result = true
         }else{
           const testSendTo = process.env.TEST_SEND_EMAILS_TO.split(",")
+          sentTo = testSendTo;
           result = await sendJobsToCandidates(jobs, testSendTo);
         }
+      }
+
+      const candidateJobInvites = []
+
+      for (const candidate of candidatesWithEmail) {
+        for (const jobId of body.jobIds) {
+          candidateJobInvites.push({
+            candidateId: candidate.id,
+            jobId: jobId,
+          })
+        }
+      }
+
+      if(result && candidateJobInvites?.length){
+        await db.candidateJobInvites.createMany({
+          data: candidateJobInvites
+        })
       }
  
       return {
