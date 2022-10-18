@@ -197,6 +197,8 @@ model Company {
   branchId String?
   branch   Branch? @relation("branchCompanies", fields: [branchId], references: [id])
 
+  invitedCandidates CompanyCandidateInvites[]
+
   businessSectorList String[]
 
   companyDescription String?
@@ -346,6 +348,17 @@ model CandidateJobInvites {
   
   jobId       String
   job         Job       @relation(fields: [jobId], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model CompanyCandidateInvites {
+  id          String    @id @default(uuid())
+  candidateId String
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
+  
+  companyId   String
+  company     Company   @relation(fields: [companyId], references: [id])
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 }
@@ -592,6 +605,7 @@ model Candidate {
   title              String?
 
   invitedJobs        CandidateJobInvites[]
+  invitedCompanies   CompanyCandidateInvites[]
 
   firstName String?
   lastName  String?
