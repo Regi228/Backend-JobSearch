@@ -339,6 +339,17 @@ enum Datasource {
   getro
 }
 
+model CandidateJobInvites {
+  id          String    @id @default(uuid())
+  candidateId String
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
+  
+  jobId       String
+  job         Job       @relation(fields: [jobId], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
 model Job {
   id                  String     @id @default(uuid())
   externalId          String?    @unique(map: "Job_Unique_ExternalId")
@@ -370,6 +381,8 @@ model Job {
   postedAt            DateTime?
   hidden              Boolean    @default(false)
   datasource          Datasource @default(main)
+
+  invitedCandidates CandidateJobInvites[]
 
   featured            Boolean?   @default(false)
 
@@ -577,6 +590,8 @@ model Candidate {
   fax3               String?
 
   title              String?
+
+  invitedJobs        CandidateJobInvites[]
 
   firstName String?
   lastName  String?
