@@ -29,7 +29,7 @@ export type Job = {
   hidden?: boolean;
   company_name?: string;
   datasource?: Datasource;
-  intulsaFeatured?: boolean;
+  featured?: boolean;
 };
 
 export type JobKey = keyof Job;
@@ -65,4 +65,4 @@ export const ALLOWED_JOB_KEYS = new Set<JobKey>([
   "datasource",
 ]);
 
-export const ALLOWED_JOB_KEYS_TO_UPDATE = new Set<JobKey>(["hidden", "status", "intulsaFeatured"]);
+export const ALLOWED_JOB_KEYS_TO_UPDATE = new Set<JobKey>(["hidden", "status", "featured"]);

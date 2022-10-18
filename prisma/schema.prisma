@@ -371,7 +371,7 @@ model Job {
   hidden              Boolean    @default(false)
   datasource          Datasource @default(main)
 
-  intulsaFeatured     Boolean?   @default(false)
+  featured            Boolean?   @default(false)
 
   source              String?
   payRate             Int?
