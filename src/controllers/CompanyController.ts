@@ -161,6 +161,49 @@ export class CompanyController {
     return result ? result[0] : undefined;
   }
 
+  @Authorized()
+  @Post("/sendCandidates")
+  async sendCandidates(
+    @CurrentUser() authUser: User,
+    @Body() body: { candidateIds: string[], companyIds: string[] }
+  ): Promise<any> {
+    if (authUser.role !== COORDINATOR) {
+      return {
+        result: false,
+        error: "You should be a coordinator for sending candidates to employers",
+      };
+    }
+
+    // TODO: Add email service
+
+    const companyCandidateInvites = []
+
+    for (const companyId of body.companyIds) {
+      for (const candidateId of body.candidateIds) {
+        companyCandidateInvites.push({
+          companyId,
+          candidateId,
+        })
+      }
+    }
+
+    try {
+    const res = await db.companyCandidateInvites.createMany({
+      data: companyCandidateInvites,
+    })
+
+    return {
+      res,
+      result: true
+    }
+  } catch (error) {
+    return {
+      result: false,
+      error,
+    };
+  }
+}
+
   @Post("/search")
   async searchByFilter(@Body() body: FilterBody) {
     try {
