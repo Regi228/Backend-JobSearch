@@ -371,6 +371,8 @@ model Job {
   hidden              Boolean    @default(false)
   datasource          Datasource @default(main)
 
+  intulsaFeatured     Boolean?   @default(false)
+
   source              String?
   payRate             Int?
   numOpenings         Int?
@@ -475,6 +477,8 @@ model User {
   phone     String?
   linkedin  String?
   skills    String?
+  title     String?
+  veteran   String?
 
   categoryId Int?
   category   Category? @relation("userCategory", fields: [categoryId], references: [id])
@@ -571,6 +575,8 @@ model Candidate {
   fax                String?
   fax2               String?
   fax3               String?
+
+  title              String?
 
   firstName String?
   lastName  String?
