@@ -66,8 +66,6 @@ export const getAppliedJobsByUser = async (userId: string) => {
       },
     });
 
-    console.log({ jobs })
-    
     return {
       jobs,
       result: jobs != null,
