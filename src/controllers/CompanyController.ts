@@ -82,20 +82,20 @@ export class CompanyController {
     @CurrentUser() authUser: User,
     @Body() body: { candidates_ids: string[], employers_emails: string[] }
   ): Promise<any> {
-   if (authUser.role !== COORDINATOR) {
+    if (authUser.role !== COORDINATOR) {
       return {
         result: false,
         error: "You should be a coordinator for sending candidates to employers",
       };
     }
     try {
-        const candidates_list = await getCandidatesList(body.candidates_ids);
-        return {
-          result: await sendCandidatesToEmployers(
-            candidates_list, 
-            body.employers_emails
-          )
-        }
+      const candidates_list = await getCandidatesList(body.candidates_ids);
+      return {
+        result: await sendCandidatesToEmployers(
+          candidates_list,
+          body.employers_emails
+        )
+      }
     } catch (error) {
       return {
         result: false,
@@ -188,21 +188,21 @@ export class CompanyController {
     }
 
     try {
-    const res = await db.companyCandidateInvites.createMany({
-      data: companyCandidateInvites,
-    })
+      const res = await db.companyCandidateInvites.createMany({
+        data: companyCandidateInvites,
+      })
 
-    return {
-      res,
-      result: true
+      return {
+        res,
+        result: true
+      }
+    } catch (error) {
+      return {
+        result: false,
+        error,
+      };
     }
-  } catch (error) {
-    return {
-      result: false,
-      error,
-    };
   }
-}
 
   @Post("/search")
   async searchByFilter(@Body() body: FilterBody) {
@@ -228,8 +228,31 @@ export class CompanyController {
 
       const [companies, total] = await Promise.all([companiesPromise, totalPromise])
 
+      const companyURLs = companies.filter(company => company.companyURL)
+        .map(company => company.companyURL) as string[]
+      const getroCompanies = await db.getroCompany.findMany({
+        select: {
+          domain: true,
+          logo_url: true,
+          linkedin_url: true,
+        },
+        where: {
+          domain: {
+            in: companyURLs
+          }
+        }
+      })
+      const extendedCompanies = companies.map((company: any) => {
+        const getroCompany = getroCompanies.find(gc => gc.domain === company.companyURL)
+        if (getroCompany) {
+          company.logo = getroCompany.logo_url
+          company.linkedin_url = getroCompany.linkedin_url
+        }
+        return company
+      })
+
       const response = {
-        companies: companies || [],
+        companies: extendedCompanies || [],
         total,
         message: null,
       };
@@ -303,8 +326,7 @@ export class CompanyController {
     const _condition = _filters
       .map(
         (opt) =>
-          `LOWER(${
-            CompanyFilter.bullhorn[opt.key]
+          `LOWER(${CompanyFilter.bullhorn[opt.key]
           }) LIKE '%${opt.value.toLowerCase()}%'`
       )
       .join(` ${operator} `);
@@ -335,8 +357,7 @@ export class CompanyController {
     const _condition = _filters
       .map(
         (opt) =>
-          `LOWER(${
-            CompanyFilter.getro[opt.key]
+          `LOWER(${CompanyFilter.getro[opt.key]
           }) LIKE '%${opt.value.toLowerCase()}%'`
       )
       .join(` ${operator} `);
