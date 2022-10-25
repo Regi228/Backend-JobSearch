@@ -85,8 +85,9 @@ export class CandidateController {
       const where = normalizeFilters(filters);
 
       let candidatesPromise;
-      if(fields){
+      if (fields) {
         const _fields: Dictionary<boolean> = {}
+        _fields['email'] = true;
         fields.forEach((field: string) => {
           _fields[field] = true
         })
@@ -102,7 +103,7 @@ export class CandidateController {
             firstName: "asc",
           }
         });
-      }else{
+      } else {
         candidatesPromise = db.candidate.findMany({
           take: count || 100,
           skip: skip < 0 ? 0 : skip,
@@ -116,14 +117,31 @@ export class CandidateController {
         });
       }
 
-      const totalPromise = db.candidate.count({where});
+      const totalPromise = db.candidate.count({ where });
 
       const [candidates, total] = await Promise.all([candidatesPromise, totalPromise]);
 
-      candidates?.forEach((candidate) => clearPassword(candidate));
+      candidates.forEach((candidate) => clearPassword(candidate));
+
+      const emails = candidates.map((candidate: any) => candidate.email);
+      const users = await db.user.findMany({
+        where: {
+          email: {
+            in: emails
+          }
+        }
+      });
+      const extendedCandidates = candidates.map((candidate: any) => {
+        const user = users.find(user => user.email === candidate.email);
+        if (user) {
+          candidate.user = user;
+          delete candidate.user.password;
+        }
+        return candidate;
+      });
 
       return {
-        candidates: candidates || [],
+        candidates: extendedCandidates,
         total,
       };
     } catch (error) {
@@ -190,16 +208,16 @@ export class CandidateController {
 
       let result;
       let sentTo;
-      if(process.env.SEND_EMAILS_TO_CANDIDATES === "true") {
+      if (process.env.SEND_EMAILS_TO_CANDIDATES === "true") {
         const candidateEmails = candidatesWithEmail.map((candidate) => candidate.email!);
         sentTo = candidateEmails;
         result = await sendJobsToCandidates(jobs, candidateEmails);
-      }else{
+      } else {
         console.log("Sending emails to candidates is disabled");
         console.log({ candidatesWithEmail });
-        if(!process.env.TEST_SEND_EMAILS_TO){
+        if (!process.env.TEST_SEND_EMAILS_TO) {
           result = true
-        }else{
+        } else {
           const testSendTo = process.env.TEST_SEND_EMAILS_TO.split(",")
           sentTo = testSendTo;
           result = await sendJobsToCandidates(jobs, testSendTo);
@@ -217,12 +235,12 @@ export class CandidateController {
         }
       }
 
-      if(result && candidateJobInvites?.length){
+      if (result && candidateJobInvites?.length) {
         await db.candidateJobInvites.createMany({
           data: candidateJobInvites
         })
       }
- 
+
       return {
         result
       };
