@@ -39,6 +39,7 @@ export type User = {
   experience?: string;
   hourlyRate?: string;
   willRelocate?: string;
+  willReceiveNotification?: boolean;
   ethnicity?: string;
   workAuthorized?: string;
   disability?: string;
@@ -85,6 +86,7 @@ export const IUSER = {
   experience: "",
   hourlyRate: "",
   willRelocate: "",
+  willReceiveNotification: false,
   ethnicity: "",
   workAuthorized: "",
   disability: "",

@@ -984,7 +984,6 @@ export class BullhornService {
             Accept: "*/*",
           },
         });
-        console.log('new job detail: ', JSON.stringify(data));
         if (data.data.length) {
           const jobDetail = data.data[0];
           // Send email based on skills
@@ -993,13 +992,13 @@ export class BullhornService {
             const whereQuery: any = [];
             skills.forEach((skill: any) => {
               whereQuery.push({
-                primarySkills: {
+                skills: {
                   contains: skill.name,
                   mode: 'insensitive'
                 }
               })
             })
-            const candidates = await db.candidate.findMany({
+            const users = await db.user.findMany({
               where: {
                 OR: whereQuery
               },
@@ -1007,8 +1006,8 @@ export class BullhornService {
                 email: true,
               }
             })
-            const emails = candidates.map(candidate => candidate.email)
-            await sendEmail(['alan@aerovision.io'], `New job "${jobDetail.title}" posted`, 'new-job-posted', { title: jobDetail.title }) // Should replace 'alan@aerovision.io' with candidates emails
+            const emails = users.filter((user: any) => user.willReceiveNotification).map(user => user.email)
+            await sendEmail(emails, `New job "${jobDetail.title}" posted`, 'new-job-posted', { title: jobDetail.title });
             console.log('email sent');
           }
 
