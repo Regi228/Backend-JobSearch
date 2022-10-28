@@ -78,21 +78,27 @@ export const register = async (data: User) => {
       };
     }
 
-    await db.user.create({
+    const savingData = {
       data: {
         ...data,
-        category: {
-          connect: {
-            id: Number(data.category),
-          },
-        },
         password: encryptPassword(user.password),
       } as any,
-    });
+    }
+    if (data.role !== 'coordinator') {
+      savingData.data.category = {
+        connect: {
+          id: Number(data.category),
+        },
+      }
+    };
+
+    await db.user.create(savingData);
 
     console.log("success");
 
-    await sendNewUserNotification(user.email, user.firstname || "");
+    if (process.env.FRONTEND_URL) {
+      await sendNewUserNotification(user.email, user.firstname || "");
+    }
 
     return { result: true };
   } catch (error) {
