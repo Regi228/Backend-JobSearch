@@ -506,6 +506,8 @@ model User {
   title     String?
   veteran   String?
 
+  activelyLooking Boolean @default(true)
+
   categoryId Int?
   category   Category? @relation("userCategory", fields: [categoryId], references: [id])
 
