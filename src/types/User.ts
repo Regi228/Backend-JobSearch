@@ -28,6 +28,7 @@ export type User = {
   username?: string;
   logo?: string;
 
+  companyId?: string;
   companyName?: string;
   annualRevenue?: string;
   companyURL?: string;
@@ -76,6 +77,7 @@ export const IUSER = {
   status: "",
   username: "",
   logo: "",
+  companyId: "",
   companyName: "",
   annualRevenue: "",
   companyURL: "",

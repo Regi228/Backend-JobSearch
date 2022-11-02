@@ -264,6 +264,7 @@ export const login = async (email: string, password: string) => {
       return {
         result: true,
         ...clearPassword(existingUser),
+        companyId: existingUser.companyId,
         user_id: existingUser.id,
       };
     } else {
