@@ -17,10 +17,6 @@ export const saveCandidate = async (
         },
       },
     });
-
-    console.log('existing', existing);
-    console.log('companyUserId', companyUserId);
-    console.log('candidateId', candidateId);
     
     if (!existing) {
       await db.user.update({
