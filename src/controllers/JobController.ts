@@ -138,16 +138,33 @@ export class JobController {
 
       const [jobs, total] = await Promise.all([jobPromise, totalPromise]);
 
+      const companyURLs = jobs.filter(job => job.company?.companyURL)
+        .map((job: any) => job.company.companyURL) as string[]
+      const getroCompanies = await db.getroCompany.findMany({
+        select: {
+          domain: true,
+          logo_url: true,
+        },
+        where: {
+          domain: {
+            in: companyURLs
+          }
+        }
+      })
+      const extendedJobs = jobs.map((job: any) => {
+        const getroCompany = getroCompanies.find((gc: any) => gc.domain === job.company?.companyURL)
+        if (getroCompany) {
+          job.company.logo = getroCompany.logo_url
+        }
+        job.company_name = job.company?.name
+        job.company_logo = job.company?.logo
+        return job
+      })
+
       // console.log({ jobs });
 
       return {
-        jobs: jobs.map((job) => {
-          return {
-            ...job,
-            company_name: job.company?.name,
-            company_logo: job.company?.logo,
-          };
-        }),
+        jobs: extendedJobs,
         total,
         message: null,
       };
