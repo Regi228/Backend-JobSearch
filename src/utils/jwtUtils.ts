@@ -1,9 +1,10 @@
 import jwt from 'jsonwebtoken';
+import { User as DbUser } from "prisma/prisma-client";
 import config from '../config';
 
-export const CreateJwtToken = (email: string, user_id: string, role: string, firstname: string, lastname: string ) => {
+export const CreateJwtToken = (data: any) => {
   const token = jwt.sign(
-    {email, user_id, role, firstname, lastname},
+    data,
     config.authSecret || 'inTulsa',
     { expiresIn: 2 * 3600 }
   );
