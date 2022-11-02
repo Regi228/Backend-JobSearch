@@ -62,9 +62,22 @@ export const getSavedCandidates = async (companyUserId: string) => {
         id: companyUserId,
       },
       include: {
-        savedCandidates: true,
+        savedCandidates: {
+          include: {
+            users: true,
+          }
+        },
       },
     });
+
+    if (user && user.savedCandidates && user.savedCandidates.length > 0) {
+      user.savedCandidates = user.savedCandidates.map(candidate => ({
+        ...candidate,
+        user: candidate.users?.[0]
+        })
+      );
+    }
+
     return {
       result: true,
       candidates: user?.savedCandidates,
