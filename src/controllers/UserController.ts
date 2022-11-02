@@ -40,10 +40,7 @@ export class UserController {
     const { result, error, ...data } = await login(email, password);
 
     if (result) {
-      const { user_id, role, firstname, lastname } = data as DbUser & {
-        user_id: string;
-      };
-      const token = CreateJwtToken(email, user_id, role, firstname, lastname);
+      const token = CreateJwtToken(data);
       return {
         result,
         token,
