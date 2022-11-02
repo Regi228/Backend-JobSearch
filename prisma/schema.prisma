@@ -220,6 +220,8 @@ model Company {
   departmentId String?
   department   Department? @relation("departmentUsers", fields: [departmentId], references: [id])
 
+  companyContacts User[] @relation("userCompany")
+
   externalID String?
 
   facebookProfileName String?
@@ -510,6 +512,9 @@ model User {
 
   categoryId Int?
   category   Category? @relation("userCategory", fields: [categoryId], references: [id])
+
+  companyId String?
+  company   Company? @relation("userCompany", fields: [companyId], references: [id])
 
   experienceYears String?
   workspace       String?
