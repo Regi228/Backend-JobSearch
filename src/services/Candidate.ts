@@ -18,7 +18,7 @@ export const saveCandidate = async (
       },
     });
 
-    if (existing) {
+    if (!existing) {
       await db.user.update({
         where: {
           id: companyUserId,
