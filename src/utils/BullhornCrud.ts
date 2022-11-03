@@ -89,8 +89,8 @@ export const saveCompanies = async (companies: any[]) => {
   }
 };
 
-export const saveJobs = async (jobs: any[]) => {
-  const expludeFields = [
+export const saveBullhornJobs = async (jobs: any[]) => {
+  const excludeFields = [
     "address",
     "location",
     "_score",
@@ -126,7 +126,7 @@ export const saveJobs = async (jobs: any[]) => {
         }
         const jobData = { ...job };
         Object.keys(jobData).forEach((key) => {
-          if (expludeFields.includes(key)) {
+          if (excludeFields.includes(key)) {
             delete jobData[key];
           }
         });
