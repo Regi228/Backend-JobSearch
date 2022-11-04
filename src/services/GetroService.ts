@@ -296,6 +296,7 @@ export class GetroService {
             title: getroJob.title,
             createdAt: getroJob.createdAt,
             updatedAt: getroJob.updatedAt,
+            getroJobInfoId: getroJob.id,
         }
         await saveBullhornJobs([data])
     }
