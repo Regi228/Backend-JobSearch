@@ -82,10 +82,33 @@ export class CandidateController {
 
       const skip = (count || 0) * ((page - 1) || 0)
 
-      const where = normalizeFilters(filters);
+      let where = normalizeFilters(filters);
+      console.log({where})
+
+      const translateTppFilters: any = {
+        "remote availability": "workspace",
+        "activelyLooking": "activelyLooking",
+        "firstName": "firstname",
+        "employmentPreference": "employmentPreference",
+      }
+      
+      const tppSpecificFilterKeys = Object.keys(translateTppFilters)
 
       let candidatesPromise;
-      if (fields) {
+      let isTppUserQuery = Object.keys(where).some(key => tppSpecificFilterKeys.includes(key));
+
+      console.log({ where, filters, tppSpecificFilterKeys, isTppUserQuery });
+
+      where = Object.keys(where).reduce((acc, key) => {
+        if (tppSpecificFilterKeys.includes(key)) {
+          acc[translateTppFilters[key]] = where[key];
+        } else {
+          acc[key] = where[key];
+        }
+        return acc;
+      }, {} as Dictionary<string>);
+  
+      if (!isTppUserQuery && fields) {
         const _fields: Dictionary<boolean> = {}
         _fields['email'] = true;
         fields.forEach((field: string) => {
@@ -103,6 +126,20 @@ export class CandidateController {
             firstName: "asc",
           }
         });
+      }else if(isTppUserQuery){
+        delete where.status
+        delete where.firstName
+        candidatesPromise = db.user.findMany({
+          where,
+          skip: skip < 0 ? 0 : skip,
+          take: count || 100,
+          orderBy: {
+            firstname: "asc",
+          },
+          include: {
+            candidate: true,
+          },
+        });
       } else {
         candidatesPromise = db.candidate.findMany({
           take: count || 100,
@@ -117,21 +154,26 @@ export class CandidateController {
         });
       }
 
-      const totalPromise = db.candidate.count({ where });
+      const totalPromise = isTppUserQuery ? db.user.count({ where}) : db.candidate.count({ where })
 
       const [candidates, total] = await Promise.all([candidatesPromise, totalPromise]);
 
       candidates.forEach((candidate) => clearPassword(candidate));
 
       const emails = candidates.map((candidate: any) => candidate.email);
+
+      let extendedCandidates;
+      if(isTppUserQuery){
+        extendedCandidates = candidates
+      }else{
       const users = await db.user.findMany({
         where: {
           email: {
-            in: emails
+            in: emails.filter((email) => email),
           }
         }
       });
-      const extendedCandidates = candidates.map((candidate: any) => {
+        extendedCandidates = candidates.map((candidate: any) => {
         const user = users.find(user => user.email === candidate.email);
         if (user) {
           candidate.user = user;
@@ -139,6 +181,7 @@ export class CandidateController {
         }
         return candidate;
       });
+    }
 
       return {
         candidates: extendedCandidates,
