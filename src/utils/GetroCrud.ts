@@ -88,7 +88,7 @@ export const getCompanies = async () => {
 }
 
 export const saveJobs = async (jobs: any[]) => {
-    const expludeFields = ['organization', 'employment_types'];
+    const expludeFields = ['organization', 'employment_types', 'visibility'];
 		console.log('----- jobs', jobs);
     try {
         for (const job of jobs) {

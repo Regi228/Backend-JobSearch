@@ -2,6 +2,7 @@ import axios from 'axios';
 import config from "../config";
 import queryString from 'query-string';
 import { getCompanies, saveCompanies, saveJobs, saveMembers } from '../utils/GetroCrud';
+import { saveBullhornJobs } from '../utils/BullhornCrud';
 import { checkForJobFilter, sleep } from '../utils';
 
 export class GetroService {
@@ -46,7 +47,7 @@ export class GetroService {
             await sleep(2000); // https://developers.getro.com/#rate-limit
 
             if (res.status === 200) {
-                const {items} = res.data;
+                const { items } = res.data;
                 if (items.length > 0) {
                     this.networkId = items[0].id;
                 } else {
@@ -60,8 +61,8 @@ export class GetroService {
         }
         return false;
     };
-    
-    async getCompanies(testMode = false, per_page=30): Promise<any> {
+
+    async getCompanies(testMode = false, per_page = 30): Promise<any> {
         console.log('\n***** getCompanies *****');
         let page = 1;
         let repeatErr = 0;
@@ -95,18 +96,18 @@ export class GetroService {
                         }
                         await saveCompanies(result);
                     }
-                    console.log(`${total} / ${(page-1)*per_page+items.length}`);
+                    console.log(`${total} / ${(page - 1) * per_page + items.length}`);
                     page++;
                     repeatErr = 0;
                     if (items.length < per_page) break;
                 }
-            } catch(error) {
+            } catch (error) {
                 console.log(error);
                 repeatErr++;
             }
         }
     }
-    
+
     async getCompanyDetail(slug: string): Promise<any> {
         console.log(`\n***** getCompanyDetail (${slug}) *****`);
         const query = queryString.stringify({
@@ -130,11 +131,11 @@ export class GetroService {
         }
         return null;
     }
-    
+
     /**
      * getMemebers
      */
-    async getMembers(testMode = false, per_page=30): Promise<any> {
+    async getMembers(testMode = false, per_page = 30): Promise<any> {
         console.log('\n***** getMembers *****');
         let page = 1;
         let repeatErr = 0;
@@ -153,7 +154,7 @@ export class GetroService {
                 const res = await axios.get(url, this.getOptions());
                 await sleep(2000); // https://developers.getro.com/#rate-limit
 
-                
+
                 if (res.status === 200) {
                     let result = [];
                     const { items, meta: { total } } = res.data;
@@ -165,22 +166,22 @@ export class GetroService {
                             }
                             if (result.length > 30) {
                                 await saveMembers(result);
-                                result = [];       
+                                result = [];
                             }
                         }
                         await saveMembers(result);
                     }
-                    console.log(`${total} / ${(page-1)*per_page+items.length}`);
+                    console.log(`${total} / ${(page - 1) * per_page + items.length}`);
                     page++;
                     repeatErr = 0;
                     if (items.length < per_page) break;
                 }
-            } catch(error) {
+            } catch (error) {
                 repeatErr++;
             }
         }
     }
-    
+
     async getMemberDetail(id: string): Promise<any> {
         console.log(`\n***** getMemberDetail (${id}) *****`);
         const query = queryString.stringify({
@@ -208,7 +209,7 @@ export class GetroService {
         return null;
     }
 
-    async getJobs(testMode = false, per_page=30): Promise<any> {
+    async getJobs(testMode = false, per_page = 30): Promise<any> {
         console.log(`\n***** getJobs *****`);
         const companies: any[] = await getCompanies();
         if (companies.length === 0) {
@@ -241,7 +242,7 @@ export class GetroService {
 
                         const { items, meta: { total } } = res.data;
                         if (!testMode) {
-                            const newItems  =items.map((item:any) => ({
+                            const newItems = items.map((item: any) => ({
                                 ...item,
                                 id: `gt-${item.id}`,
                                 job_functions: item.job_functions?.map((jf: any) => jf.name).join(' | '),
@@ -259,6 +260,7 @@ export class GetroService {
                             for (const job of newItems) {
                                 if (checkForJobFilter(job.title, job.locations)) {
                                     await saveJobs([job]);
+                                    await this.saveGetroJobInBullhornJobTable(job)
                                 } else {
                                     console.log('JOB doesn\'t meet the qualification! Skipping...')
                                 }
@@ -266,7 +268,7 @@ export class GetroService {
                         }
                         console.log(page);
                         if (per_page === items.length) {
-                            console.log(`${total} / ${(page-1)*per_page+items.length}`);
+                            console.log(`${total} / ${(page - 1) * per_page + items.length}`);
                             page++;
                             repeatErr = -0;
                         } else {
@@ -279,8 +281,23 @@ export class GetroService {
                     }
                 }
             }
-        } catch(error) {
+        } catch (error) {
             console.log(error);
         }
+    }
+
+    async saveGetroJobInBullhornJobTable(getroJob: any): Promise<any> {
+        console.log('Saving Getro job in Bullhorn table: ', getroJob.id);
+        const data = {
+            externalId: getroJob.id,
+            description: getroJob.description,
+            onSite: getroJob.locations,
+            status: 'Active', // All fetched getro jobs are active
+            title: getroJob.title,
+            createdAt: getroJob.createdAt,
+            updatedAt: getroJob.updatedAt,
+            getroJobInfoId: getroJob.id,
+        }
+        await saveBullhornJobs([data])
     }
 }

@@ -5,7 +5,7 @@ import {
   saveCandidates,
   saveClientContacts,
   saveCompanies,
-  saveJobs,
+  saveBullhornJobs,
   saveLeads,
 } from "../utils/BullhornCrud";
 import fs from "fs";
@@ -459,7 +459,7 @@ export class BullhornService {
     if (!testMode) {
       for (const job of updatedData) {
         console.log("\n\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
-        const res = await saveJobs([job]);
+        const res = await saveBullhornJobs([job]);
         if (res === -1) {
           return;
         }
