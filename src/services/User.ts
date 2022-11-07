@@ -1,3 +1,4 @@
+import moment from "moment";
 import { User, USERKEYS, USER_TABLE } from "../types/User";
 import { BigQueryService } from "./BigQueryService";
 import { DATASET_BULLHORN, DATASET_MAIN, Tables } from "../types/Common";
@@ -291,6 +292,236 @@ export const findUserByEmail = async (email: string) => {
     return null;
   }
 };
+
+export const getCompanyDashboardStats = async (days: number) => {
+  try {
+    let result = null;
+
+    const currentPeriodCommonQuery = {
+      createdAt: {
+        gte: moment().subtract(days - 1, 'days').startOf('day').toDate(),
+      }
+    }
+    const previousPeriodCommonQuery = {
+      createdAt: {
+        gte: moment().subtract(days * 2 - 1, 'days').startOf('day').toDate(),
+        lt: moment().subtract(days, 'days').endOf('day').toDate()
+      }
+    }
+
+    const activeCareersPostsInCurrentPeriod = await db.job.count({
+      where: {
+        status: {
+          equals: 'active',
+          mode: 'insensitive'
+        },
+        ...currentPeriodCommonQuery
+      }
+    })
+    const activeCareersPostsInPreviousPeriod = await db.job.count({
+      where: {
+        status: {
+          equals: 'active',
+          mode: 'insensitive'
+        },
+        ...previousPeriodCommonQuery
+      }
+    })
+    const activeCareersCompare = (activeCareersPostsInCurrentPeriod - activeCareersPostsInPreviousPeriod) * 100 / activeCareersPostsInCurrentPeriod;
+
+    result = (await db.$queryRaw`
+      SELECT COUNT(*) FROM "_userSavedCompanies"
+    `) as any;
+    const companyFavoritesCurrentPeriod = result[0]?.count ?? 0;
+
+    result = (await db.$queryRaw`
+      SELECT COUNT(*) FROM "_userSavedJobs"
+    `) as any;
+    const activeCareersPostFavoritesCurrentPeriod = result[0]?.count ?? 0;
+
+    const companyCandidateInvitesCurrentPeriod = await db.companyCandidateInvites.count({
+      where: {
+        ...currentPeriodCommonQuery
+      }
+    })
+
+    const companyCandidateInvitesPreviousPeriod = await db.companyCandidateInvites.count({
+      where: {
+        ...previousPeriodCommonQuery
+      }
+    })
+
+    const companyCandidateInvitesCompare = (companyCandidateInvitesCurrentPeriod - companyCandidateInvitesPreviousPeriod) * 100 / companyCandidateInvitesCurrentPeriod
+
+    const candidateJobInvitesCurrentPeriod = await db.candidateJobInvites.count({
+      where: {
+        ...currentPeriodCommonQuery
+      }
+    })
+
+    const candidateJobInvitesPreviousPeriod = await db.candidateJobInvites.count({
+      where: {
+        ...previousPeriodCommonQuery
+      }
+    })
+
+    const candidateJobInvitesCompare = (candidateJobInvitesCurrentPeriod - candidateJobInvitesPreviousPeriod) * 100 / candidateJobInvitesCurrentPeriod
+    const data = {
+      activeCareersPosts: {
+        count: activeCareersPostsInCurrentPeriod,
+        compare: activeCareersCompare || 0
+      },
+      recommendedCandidates: {
+        count: companyCandidateInvitesCurrentPeriod,
+        compare: companyCandidateInvitesCompare || 0
+      },
+      introductionsRequests: {
+        count: 0,
+        compare: 0
+      },
+      companyFavorites: {
+        count: companyFavoritesCurrentPeriod,
+        compare: 0,
+      },
+      activeCareerPostFavorites: {
+        count: activeCareersPostFavoritesCurrentPeriod,
+        compare: 0
+      },
+      applicationInvitationsSent: {
+        count: candidateJobInvitesCurrentPeriod,
+        compare: candidateJobInvitesCompare || 0
+      }
+    }
+    return {
+      result: true,
+      data,
+      message: null,
+    };
+  } catch (error) {
+    console.log('err: ', error);
+    return {
+      result: false,
+      error: error,
+    };
+  }
+}
+
+export const getCoordinatorDashboardStats = async (days: number) => {
+  const previousPeriodCommonQuery = {
+    createdAt: {
+      lt: moment().subtract(days, 'days').endOf('day').toDate()
+    }
+  }
+  const totalOpenJobs = await db.job.count({
+    where: {
+      status: {
+        equals: 'active',
+        mode: 'insensitive'
+      },
+    }
+  });
+  const totalOpenJobsInPreviousPeriod = await db.job.count({
+    where: {
+      status: {
+        equals: 'active',
+        mode: 'insensitive'
+      },
+      ...previousPeriodCommonQuery
+    }
+  });
+  const jobCompare = (totalOpenJobs - totalOpenJobsInPreviousPeriod) * 100 / totalOpenJobs;
+
+  const totalCompanies = await db.company.count();
+  const totalCompaniesInPreviousPeriod = await db.company.count({
+    where: {
+      ...previousPeriodCommonQuery
+    }
+  });
+  const companyCompare = (totalCompanies - totalCompaniesInPreviousPeriod) * 100 / totalCompanies;
+
+  const totalCandidates = await db.candidate.count();
+  const totalCandidatesInPreviousPeriod = await db.candidate.count({
+    where: {
+      ...previousPeriodCommonQuery
+    }
+  });
+  const candidateCompare = (totalCandidates - totalCandidatesInPreviousPeriod) * 100 / totalCandidates;
+
+
+  const newCandidatesInCurrentPeriod = await db.candidate.count({
+    where: {
+      createdAt: {
+        gte: moment().subtract(days - 1, 'days').startOf('day').toDate(),
+      }
+    }
+  });
+  const newCandidatesInPreviousPeriod = await db.candidate.count({
+    where: {
+      createdAt: {
+        gte: moment().subtract(days * 2 - 1, 'days').startOf('day').toDate(),
+        lt: moment().subtract(days, 'days').endOf('day').toDate()
+      }
+    }
+  });
+  const newCandidatesCompare = (newCandidatesInCurrentPeriod - newCandidatesInPreviousPeriod) * 100 / newCandidatesInCurrentPeriod
+
+  const newApplicationsInCurrentPeriod = await db.application.count({
+    where: {
+      createdAt: {
+        gte: moment().subtract(days - 1, 'days').startOf('day').toDate(),
+      }
+    }
+  });
+  const newApplicationsInPreviousPeriod = await db.application.count({
+    where: {
+      createdAt: {
+        gte: moment().subtract(days * 2 - 1, 'days').startOf('day').toDate(),
+        lt: moment().subtract(days, 'days').endOf('day').toDate()
+      }
+    }
+  });
+  const newApplicationsCompare = (newApplicationsInCurrentPeriod - newApplicationsInPreviousPeriod) * 100 / newApplicationsInCurrentPeriod
+
+  try {
+    const data = {
+      totalCompanies: {
+        count: totalCompanies,
+        compare: companyCompare || 0
+      },
+      totalOpenJobs: {
+        count: totalOpenJobs,
+        compare: jobCompare || 0
+      },
+      totalCandidates: {
+        count: totalCandidates,
+        compare: candidateCompare || 0
+      },
+      newCandidates: {
+        count: newCandidatesInCurrentPeriod,
+        compare: newCandidatesCompare || 0,
+      },
+      applicationsSubmitted: {
+        count: newApplicationsInCurrentPeriod,
+        compare: newApplicationsCompare || 0
+      },
+      companyRequestIntroductions: {
+        count: 0,
+        compare: 0
+      }
+    }
+    return {
+      result: true,
+      data,
+      message: null,
+    };
+  } catch (error) {
+    console.log('err: ', error);
+    return {
+      result: false,
+      error: error,
+    };
+  }
+}
 
 export const getStats = async (userId: string) => {
   try {

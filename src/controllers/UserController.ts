@@ -11,6 +11,7 @@ import {
   Authorized,
   HeaderParam,
   CurrentUser,
+  QueryParams,
 } from "routing-controllers";
 import { BullhornService } from "../services/BullhornService";
 import { sendVerification } from "../services/EmailService";
@@ -22,6 +23,8 @@ import {
   getStats,
   getLandingPageStats,
   findUserByEmail,
+  getCompanyDashboardStats,
+  getCoordinatorDashboardStats,
 } from "../services/User";
 
 import { User, USER_TABLE } from "../types/User";
@@ -224,5 +227,17 @@ export class UserController {
   @Get("/landing-page-stats")
   async landingPageStats() {
     return await getLandingPageStats();
+  }
+
+  @Get("/company-stats")
+  async getCompanyStats(@QueryParams() queryParams: { duration: number }) {
+    const { duration } = queryParams;
+    return await getCompanyDashboardStats(duration);
+  }
+
+  @Get("/coordinator-stats")
+  async getCoordinatorStats(@QueryParams() queryParams: { duration: number }) {
+    const { duration } = queryParams;
+    return await getCoordinatorDashboardStats(duration);
   }
 }
