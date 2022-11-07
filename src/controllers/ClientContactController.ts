@@ -38,11 +38,13 @@ export class ClientContactController {
   @Post("/search")
   async searchByFilters(@Body() body: FilterBody) {
     try {
-      const { page, count } = body;
+      const { page, count, filters } = body;
+
+      const wheres = normalizeFilters(filters)
 
       // TODO: assuming filters and fields format
       const clientContacts = await db.candidate.findMany({
-        // where: whereFilters,
+        where: wheres,
         take: count || 100,
         skip: (count || 0) * (page || 0),
       });
