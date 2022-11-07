@@ -94,10 +94,15 @@ export class CandidateController {
       
       const tppSpecificFilterKeys = Object.keys(translateTppFilters)
 
-      let candidatesPromise;
-      let isTppUserQuery = Object.keys(where).some(key => tppSpecificFilterKeys.includes(key));
+      const bothTypesOfUserFilters = ["categoryId", "status"]
 
-      console.log({ where, filters, tppSpecificFilterKeys, isTppUserQuery });
+      const canBeBothTypesOfUserFilters = Object.keys(where).every(key => bothTypesOfUserFilters.includes(key))
+
+      let candidatesPromise, totalPromise;
+      let isTppUserQuery = Object.keys(where).some(key => tppSpecificFilterKeys.includes(key));
+      
+
+      console.log({ where, filters, tppSpecificFilterKeys, isTppUserQuery, canBeBothTypesOfUserFilters });
 
       where = Object.keys(where).reduce((acc, key) => {
         if (tppSpecificFilterKeys.includes(key)) {
@@ -126,6 +131,46 @@ export class CandidateController {
             firstName: "asc",
           }
         });
+      } else if(canBeBothTypesOfUserFilters) {
+        const {status, ...whereWithoutStatus} = where
+        whereWithoutStatus.candidateId = undefined
+        const tppUserPromise = db.user.findMany({
+          where: whereWithoutStatus,
+          skip: skip < 0 ? 0 : skip,
+          take: count || 100,
+          orderBy: {
+            firstname: "asc",
+          },
+        });
+        const candidateOnlyPromise =  candidatesPromise = db.candidate.findMany({
+          take: count || 100,
+          skip: skip < 0 ? 0 : skip,
+          include: {
+            category: true,
+          },
+          where,
+          orderBy: {
+            firstName: "asc",
+          }
+        });
+
+        candidatesPromise = Promise.all([tppUserPromise, candidateOnlyPromise]).then(([tppUsers, candidates]) => {
+          // combine the two arrays
+          const typedUsers = tppUsers.map((user: any) => ({
+            ...user,
+            type: "user"
+          }))
+          
+          const typedCandidates = candidates.map((candidate: any) => ({
+            ...candidate,
+            type: "candidate"
+          }))
+
+          console.log({typedUsers, typedCandidates})
+          return [...typedUsers, ...typedCandidates]
+        })
+
+        totalPromise = Promise.all([db.user.count({where: whereWithoutStatus}), db.candidate.count({ where})]).then(([tppUsers, candidates]) => tppUsers + candidates)
       }else if(isTppUserQuery){
         delete where.status
         delete where.firstName
@@ -140,6 +185,8 @@ export class CandidateController {
             candidate: true,
           },
         });
+
+        totalPromise = db.user.count({where})
       } else {
         candidatesPromise = db.candidate.findMany({
           take: count || 100,
@@ -152,9 +199,9 @@ export class CandidateController {
             firstName: "asc",
           }
         });
-      }
 
-      const totalPromise = isTppUserQuery ? db.user.count({ where}) : db.candidate.count({ where })
+        totalPromise = db.candidate.count({ where})
+      }
 
       const [candidates, total] = await Promise.all([candidatesPromise, totalPromise]);
 
