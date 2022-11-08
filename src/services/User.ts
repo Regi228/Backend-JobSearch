@@ -85,13 +85,6 @@ export const register = async (data: User) => {
         password: encryptPassword(user.password),
       } as any,
     }
-    if (data.role !== 'coordinator') {
-      savingData.data.category = {
-        connect: {
-          id: Number(data.category),
-        },
-      }
-    };
 
     await db.user.create(savingData);
 
