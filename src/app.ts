@@ -8,33 +8,13 @@ import cors from "cors";
 import { NextFunction } from "connect";
 import { VerifyJwtToken } from "./utils/jwtUtils";
 import { findUserByEmail } from "./services/User";
-import multer from "multer";
 import { genUUID } from "./utils";
 import fs from "fs";
-import config from "./config";
 import AWS from "aws-sdk"
 import { IncomingForm } from "formidable"
-import PersistentFile from "formidable/PersistentFile";
 
 dotenv.config();
 
-// const ALLOWED_UPLOAD_FOLDERS = ["resumes", "avatars"];
-
-// const multerStorage = multer.diskStorage({
-//   destination: (req, file, cb) => {
-//     const folder = req.body.type || "resumes";
-//     const path = __dirname + `/../uploads/${folder}`;
-//     console.log("upload path: ", path);
-//     fs.mkdirSync(path, { recursive: true });
-//     cb(null, path);
-//   },
-//   filename: (req, file, cb) => {
-//     console.log(file);
-//     const fileName = genUUID() + path.extname(file.originalname);
-//     cb(null, fileName);
-//   },
-// });
-// const upload = multer({ storage: multerStorage });
 let s3: any;
 try {
   s3 = new AWS.S3({
@@ -130,10 +110,7 @@ app.use(logger);
 app.use(express.static("uploads"));
 app.use(cors());
 
-app.post("/api/upload", (req, res) => {
-  console.log("uploading");
-  return uploadToS3(req, res)
-});
+app.post("/api/upload", uploadToS3);
 
 app.get("/health", (req, res) => {
   res.status(200).send("Ok");
