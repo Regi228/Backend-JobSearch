@@ -8,30 +8,68 @@ import cors from "cors";
 import { NextFunction } from "connect";
 import { VerifyJwtToken } from "./utils/jwtUtils";
 import { findUserByEmail } from "./services/User";
-import multer from "multer";
 import { genUUID } from "./utils";
 import fs from "fs";
-import config from "./config";
+import AWS from "aws-sdk"
+import { IncomingForm } from "formidable"
 
 dotenv.config();
 
-const ALLOWED_UPLOAD_FOLDERS = ["resumes", "avatars"];
+let s3: any;
+try {
+  s3 = new AWS.S3({
+  accessKeyId: process.env.S3_ACCESS_KEY,
+  secretAccessKey: process.env.S3_SECRET_KEY,
+  endpoint: process.env.S3_ENDPOINT,
+  s3ForcePathStyle: true,
+  signatureVersion: "v4",
+})
+} catch (error) {
+  console.error(error)
+}
 
-const multerStorage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const folder = req.body.type || "resumes";
-    const path = __dirname + `/../uploads/${folder}`;
-    console.log("upload path: ", path);
-    fs.mkdirSync(path, { recursive: true });
-    cb(null, path);
-  },
-  filename: (req, file, cb) => {
-    console.log(file);
-    const fileName = genUUID() + path.extname(file.originalname);
-    cb(null, fileName);
-  },
-});
-const upload = multer({ storage: multerStorage });
+const uploadToS3 = async(req: any, res: any) => {
+  console.log("uploading to s3");
+  if(!process.env.S3_BUCKET) {
+    res.status(500).send("S3_BUCKET not set")
+    return
+  }
+
+  const form = new IncomingForm() as any
+  form.uploadDir = path.join(__dirname, "..", "uploads");
+  form.keepExtensions = true
+  form.parse(req, async (err: any, fields: any, files: any) => {
+    const fileObject = await files.file
+
+    const buffer = fs.readFileSync(fileObject.filepath)
+
+    const uuid = genUUID()
+
+    const params = {
+      Key: uuid,
+      ContentType: fileObject.type,
+      Body: buffer,
+      Bucket: process.env.S3_BUCKET,
+    }
+
+    let put = s3.upload(params)
+
+    try {
+      const response = await put.promise()
+  
+      res.status(200).send({
+        file: response.Location,
+        result: true,
+      })
+    } catch (e) {
+      console.error("error", e);
+      res.status(500).send({
+        result: false,
+        error: e
+      })
+    }
+  });
+}
 
 const getActualRequestDurationInMs = (start: any) => {
   const NS_PER_SEC = 1e9;
@@ -72,28 +110,7 @@ app.use(logger);
 app.use(express.static("uploads"));
 app.use(cors());
 
-app.post("/api/upload", upload.single("file"), (req, res) => {
-  const folder = req.body.type || "resumes";
-
-  if (!ALLOWED_UPLOAD_FOLDERS.includes(folder)) {
-    res.status(400).send({
-      message: "Invalid folder",
-    });
-    return;
-  }
-
-  if (req.file) {
-    res.json({
-      result: true,
-      file: `/${folder}/${req.file.filename}`,
-    });
-    return;
-  } else {
-    res.json({
-      result: false,
-    });
-  }
-});
+app.post("/api/upload", uploadToS3);
 
 app.get("/health", (req, res) => {
   res.status(200).send("Ok");
