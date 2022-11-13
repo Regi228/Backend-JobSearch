@@ -83,7 +83,7 @@ export class CandidateController {
       const skip = (count || 0) * ((page - 1) || 0)
 
       let where = normalizeFilters(filters);
-      console.log({where})
+      console.log({ where })
 
       const translateTppFilters: any = {
         "remote availability": "workspace",
@@ -91,7 +91,7 @@ export class CandidateController {
         "firstName": "firstname",
         "employmentPreference": "employmentPreference",
       }
-      
+
       const tppSpecificFilterKeys = Object.keys(translateTppFilters)
 
       const bothTypesOfUserFilters = ["categoryId", "status"]
@@ -100,9 +100,7 @@ export class CandidateController {
 
       let candidatesPromise, totalPromise;
       let isTppUserQuery = Object.keys(where).some(key => tppSpecificFilterKeys.includes(key));
-      
 
-      console.log({ where, filters, tppSpecificFilterKeys, isTppUserQuery, canBeBothTypesOfUserFilters });
 
       where = Object.keys(where).reduce((acc, key) => {
         if (tppSpecificFilterKeys.includes(key)) {
@@ -112,7 +110,7 @@ export class CandidateController {
         }
         return acc;
       }, {} as Dictionary<string>);
-  
+
       if (!isTppUserQuery && fields) {
         const _fields: Dictionary<boolean> = {}
         _fields['email'] = true;
@@ -131,8 +129,8 @@ export class CandidateController {
             firstName: "asc",
           }
         });
-      } else if(canBeBothTypesOfUserFilters) {
-        const {status, ...whereWithoutStatus} = where
+      } else if (canBeBothTypesOfUserFilters) {
+        const { status, ...whereWithoutStatus } = where
         whereWithoutStatus.candidateId = undefined
         const tppUserPromise = db.user.findMany({
           where: whereWithoutStatus,
@@ -142,7 +140,7 @@ export class CandidateController {
             firstname: "asc",
           },
         });
-        const candidateOnlyPromise =  candidatesPromise = db.candidate.findMany({
+        const candidateOnlyPromise = candidatesPromise = db.candidate.findMany({
           take: count || 100,
           skip: skip < 0 ? 0 : skip,
           include: {
@@ -160,18 +158,18 @@ export class CandidateController {
             ...user,
             type: "user"
           }))
-          
+
           const typedCandidates = candidates.map((candidate: any) => ({
             ...candidate,
             type: "candidate"
           }))
 
-          console.log({typedUsers, typedCandidates})
+          console.log({ typedUsers, typedCandidates })
           return [...typedUsers, ...typedCandidates]
         })
 
-        totalPromise = Promise.all([db.user.count({where: whereWithoutStatus}), db.candidate.count({ where})]).then(([tppUsers, candidates]) => tppUsers + candidates)
-      }else if(isTppUserQuery){
+        totalPromise = Promise.all([db.user.count({ where: whereWithoutStatus }), db.candidate.count({ where })]).then(([tppUsers, candidates]) => tppUsers + candidates)
+      } else if (isTppUserQuery) {
         delete where.status
         delete where.firstName
         candidatesPromise = db.user.findMany({
@@ -186,7 +184,7 @@ export class CandidateController {
           },
         });
 
-        totalPromise = db.user.count({where})
+        totalPromise = db.user.count({ where })
       } else {
         candidatesPromise = db.candidate.findMany({
           take: count || 100,
@@ -200,7 +198,7 @@ export class CandidateController {
           }
         });
 
-        totalPromise = db.candidate.count({ where})
+        totalPromise = db.candidate.count({ where })
       }
 
       const [candidates, total] = await Promise.all([candidatesPromise, totalPromise]);
@@ -210,25 +208,31 @@ export class CandidateController {
       const emails = candidates.map((candidate: any) => candidate.email);
 
       let extendedCandidates;
-      if(isTppUserQuery){
-        extendedCandidates = candidates
-      }else{
-      const users = await db.user.findMany({
-        where: {
-          email: {
-            in: emails.filter((email) => email),
+      if (isTppUserQuery) {
+        extendedCandidates = candidates.map(candidate => ({
+          ...candidate,
+          firstName: candidate.firstname,
+          lastName: candidate.lastname,
+        }))
+      } else {
+        const users = await db.user.findMany({
+          where: {
+            email: {
+              in: emails.filter((email) => email),
+            }
           }
-        }
-      });
+        });
         extendedCandidates = candidates.map((candidate: any) => {
-        const user = users.find(user => user.email === candidate.email);
-        if (user) {
-          candidate.user = user;
-          delete candidate.user.password;
-        }
-        return candidate;
-      });
-    }
+          const user = users.find(user => user.email === candidate.email);
+          if (user) {
+            candidate.user = user;
+            candidate.firstName = user.firstname;
+            candidate.lastName = user.lastname;
+            delete candidate.user.password;
+          }
+          return candidate;
+        });
+      }
 
       return {
         candidates: extendedCandidates,
