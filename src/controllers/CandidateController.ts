@@ -7,6 +7,7 @@ import {
   JsonController,
   Authorized,
   CurrentUser,
+  Patch,
 } from "routing-controllers";
 import { saveCandidate, getSavedCandidates } from "../services/Candidate";
 import { FilterBody } from "../types/Common";
@@ -71,6 +72,49 @@ export class CandidateController {
       };
     } catch (error) {
       return { message: error };
+    }
+  }
+
+  @Authorized()
+  @Patch("/update")
+  async update(
+    @CurrentUser() authUser: User,
+    @Body() body: { id: string; data: any }
+  ) {
+    try {
+      const { id, data } = body;
+
+      if(authUser.role !== COORDINATOR) {
+        return { message: "You are not authorized to update candidate", result: false };
+      }
+
+      const user = await db.candidate.findFirst({
+        where: {
+          id,
+        },
+      });
+
+      if (!user) {
+        return { message: "No candidate with given ID", result: false };
+      }
+
+      console.log({ candidateToUpdate: user})
+
+      const updatedUser = await db.candidate.update({
+        where: {
+          id,
+        },
+        data,
+      });
+
+      console.log({ updatedCandidate: updatedUser})
+
+      clearPassword(updatedUser);
+
+      return { message: "Candidate updated successfully", data: updatedUser, result: true };
+    } catch (error) {
+      console.error(error)
+      return { message: error, result: false };
     }
   }
 
