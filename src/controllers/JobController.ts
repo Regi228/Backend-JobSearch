@@ -352,6 +352,35 @@ export class JobController {
   }
 
   @Authorized()
+  @Get("/invited")
+  async getInvitedJobs(
+    @CurrentUser() authUser: User,
+    @QueryParam("userId") userId: string
+  ) {
+    const id = userId || authUser.id!;
+
+    if(!id) {
+      throw new Error("No user id provided");
+    }
+
+    const user = await db.user.findFirst({
+      where: { id },
+      include: {
+        candidate: {
+          include: {
+            invitedJobs: true
+          }
+        }
+      }
+    })
+
+    return {
+      result: true,
+      jobs: user?.candidate?.invitedJobs || []
+    }
+  }
+
+  @Authorized()
   @Get("/savedJobs")
   async savedJobs(@QueryParam("candidate") candidate: string) {
     return await getSavedJobs(candidate);
