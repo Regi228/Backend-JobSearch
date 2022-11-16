@@ -76,29 +76,32 @@ export class CandidateController {
   }
 
   @Authorized()
-  @Patch("/update")
+  @Post("/update")
   async update(
     @CurrentUser() authUser: User,
-    @Body() body: { id: string; data: any }
+    @Body() body: any
   ) {
     try {
-      const { id, data } = body;
+      console.log({ body });
+      const { id, ...data } = body;
 
       if(authUser.role !== COORDINATOR) {
         return { message: "You are not authorized to update candidate", result: false };
       }
 
-      const user = await db.candidate.findFirst({
+      const candidate = await db.candidate.findFirst({
         where: {
           id,
         },
       });
 
-      if (!user) {
+      if (!candidate) {
         return { message: "No candidate with given ID", result: false };
       }
 
-      console.log({ candidateToUpdate: user})
+      console.log({ data, candidate });
+
+      console.log({ candidateToUpdate: candidate})
 
       const updatedUser = await db.candidate.update({
         where: {
