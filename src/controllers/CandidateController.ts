@@ -99,18 +99,12 @@ export class CandidateController {
         return { message: "No candidate with given ID", result: false };
       }
 
-      console.log({ data, candidate });
-
-      console.log({ candidateToUpdate: candidate})
-
       const updatedUser = await db.candidate.update({
         where: {
           id,
         },
         data,
       });
-
-      console.log({ updatedCandidate: updatedUser})
 
       clearPassword(updatedUser);
 
