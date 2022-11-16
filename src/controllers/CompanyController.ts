@@ -131,34 +131,38 @@ export class CompanyController {
     return await getSavedCompanies(candidate || authUser.id!);
   }
 
-  async getCompanyByIdFromBullhorn(id: string): Promise<Company | undefined> {
-    const fields = "*";
-    const dataset = DATASET_BULLHORN;
-    const table = Tables.COMPANIES;
-    const condition = `id = '${id}'`;
-    const result = (await BigQueryService.selectQuery(
-      dataset,
-      table,
-      fields,
-      undefined,
-      condition
-    )) as Company[];
-    return result ? result[0] : undefined;
+  async getCompanyByIdFromBullhorn(id: string): Promise<any> {
+    try {
+      const company = await db.company.findFirst({
+        where: {
+          id: id,
+        },
+      });
+      return {
+        company: company,
+        result: true,
+      };
+    } catch (e) {
+      console.log(e);
+      return { result: false, message: e };
+    }
   }
 
-  async getCompanyByIdFromGetro(id: string): Promise<Company | undefined> {
-    const fields = "*";
-    const dataset = DATASET_GETRO;
-    const table = Tables.COMPANIES;
-    const condition = `id = '${id}'`;
-    const result = (await BigQueryService.selectQuery(
-      dataset,
-      table,
-      fields,
-      undefined,
-      condition
-    )) as Company[];
-    return result ? result[0] : undefined;
+  async getCompanyByIdFromGetro(id: string): Promise<any> {
+    try {
+      const company = await db.getroCompany.findFirst({
+        where: {
+          id: id,
+        },
+      });
+      return {
+        company: company,
+        result: true,
+      };
+    } catch (e) {
+      console.log(e);
+      return { result: false, message: e };
+    }
   }
 
   @Authorized()
