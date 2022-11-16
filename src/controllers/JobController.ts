@@ -47,7 +47,6 @@ import {
   saveJob,
 } from "../utils/MainCrud";
 
-import { Job as DbJob } from "prisma/prisma-client";
 import { BullhornService } from "../services/BullhornService";
 
 @JsonController("/api/job")
@@ -65,7 +64,21 @@ export class JobController {
         },
       });
 
-      console.log({ job });
+      const getroCompany = await db.getroCompany.findFirst({
+        select: {
+          domain: true,
+          logo_url: true,
+        },
+        where: {
+          domain: {
+            in: job?.company?.companyURL
+          }
+        }
+      })
+
+      if (job && job.company && getroCompany) {
+        job.company.logo = getroCompany.logo_url;
+      }
 
       if (job) {
         return {
@@ -73,6 +86,7 @@ export class JobController {
             ...(job?.getroJobInfo || {}),
             ...job,
             clientCorporation: job.company?.name,
+            company_logo: getroCompany?.logo_url
           },
         };
       } else {
