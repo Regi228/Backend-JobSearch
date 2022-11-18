@@ -124,7 +124,6 @@ export class CandidateController {
       const skip = (count || 0) * ((page - 1) || 0)
 
       let where = normalizeFilters(filters);
-      console.log({ where })
 
       const translateTppFilters: any = {
         "remote availability": "workspace",
@@ -172,7 +171,17 @@ export class CandidateController {
         });
       } else if (canBeBothTypesOfUserFilters) {
         const { status, ...whereWithoutStatus } = where
-        whereWithoutStatus.candidateId = undefined
+        whereWithoutStatus.candidateId = undefined;
+        const categoryId = where.categoryId;
+        if (categoryId) {
+          // change categoryId to category external id because in candidate table it is saved as externalID.
+          const category = await db.category.findFirst({
+            where: {
+              id: categoryId
+            }
+          })
+          where.categoryId = category?.externalID;
+        }
         const tppUserPromise = db.user.findMany({
           where: whereWithoutStatus,
           skip: skip < 0 ? 0 : skip,
