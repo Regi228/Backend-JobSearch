@@ -413,23 +413,30 @@ export const normalizeFilters = (filters: any) => {
   const filterObj: any = {};
   if(Array.isArray(filters)) {
     filters.forEach(({ key, value }) => {
-      filterObj[key] = normalizeValue(value);
+      filterObj[key] = normalizeValue(key, value);
     });
   } else {
     Object.keys(filters).forEach((key) => {
-      filterObj[key] = normalizeValue(filters[key]);
+      filterObj[key] = normalizeValue(key, filters[key]);
     });
   }
 
   return filterObj;
 };
 
-const normalizeValue = (value: any) => {
+const normalizeValue = (key: string, value: any) => {
   if (typeof value === "string") {
-    return {
-      contains: value,
-      mode: "insensitive",
-    };
+    if (key === 'companyId') {
+      return {
+        equals: value,
+        mode: "insensitive",
+      };
+    } else {
+      return {
+        contains: value,
+        mode: "insensitive",
+      };
+    }
   } else if(Array.isArray(value)) {
     return {
       in: value,
