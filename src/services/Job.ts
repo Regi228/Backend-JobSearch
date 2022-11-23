@@ -65,7 +65,12 @@ export const getAppliedJobsByUser = async (userId: string) => {
         },
       },
       include: {
-        company: true
+        company: true,
+        applications: {
+          where: {
+            userId,
+          },
+        },
       }
     });
 
