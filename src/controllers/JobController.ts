@@ -64,17 +64,20 @@ export class JobController {
         },
       });
 
-      const getroCompany = await db.getroCompany.findFirst({
-        select: {
-          domain: true,
-          logo_url: true,
-        },
-        where: {
-          domain: {
-            in: job?.company?.companyURL
+      let getroCompany
+      if (job?.company?.companyURL) {
+        getroCompany = await db.getroCompany.findFirst({
+          select: {
+            domain: true,
+            logo_url: true,
+          },
+          where: {
+            domain: {
+              in: job?.company?.companyURL
+            }
           }
-        }
-      })
+        })
+      }
 
       if (job && job.company && getroCompany) {
         job.company.logo = getroCompany.logo_url;
@@ -145,7 +148,7 @@ export class JobController {
           {
             externalId: "asc",
           },
-          {createdAt: 'desc'}
+          { createdAt: 'desc' }
         ]
       }); // TODO: assumes we are changing frontend to pass compatible fields and filters params
 
@@ -373,7 +376,7 @@ export class JobController {
   ) {
     const id = userId || authUser.id!;
 
-    if(!id) {
+    if (!id) {
       throw new Error("No user id provided");
     }
 
@@ -411,7 +414,7 @@ export class JobController {
 
 export const normalizeFilters = (filters: any) => {
   const filterObj: any = {};
-  if(Array.isArray(filters)) {
+  if (Array.isArray(filters)) {
     filters.forEach(({ key, value }) => {
       filterObj[key] = normalizeValue(key, value);
     });
@@ -437,7 +440,7 @@ const normalizeValue = (key: string, value: any) => {
         mode: "insensitive",
       };
     }
-  } else if(Array.isArray(value)) {
+  } else if (Array.isArray(value)) {
     return {
       in: value,
     }
