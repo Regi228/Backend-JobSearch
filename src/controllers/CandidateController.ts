@@ -128,13 +128,12 @@ export class CandidateController {
       const translateTppFilters: any = {
         "remote availability": "workspace",
         "activelyLooking": "activelyLooking",
-        "firstName": "firstname",
         "employmentPreference": "employmentPreference",
       }
 
       const tppSpecificFilterKeys = Object.keys(translateTppFilters)
 
-      const bothTypesOfUserFilters = ["categoryId", "status"]
+      const bothTypesOfUserFilters = ["categoryId", "status", 'experience', 'firstName']
 
       const canBeBothTypesOfUserFilters = Object.keys(where).every(key => bothTypesOfUserFilters.includes(key))
 
@@ -170,8 +169,11 @@ export class CandidateController {
           }
         });
       } else if (canBeBothTypesOfUserFilters) {
-        const { status, ...whereWithoutStatus } = where
+        const { status, firstName, ...whereWithoutStatus } = where
         whereWithoutStatus.candidateId = undefined;
+        if (firstName) {
+          whereWithoutStatus.firstname = firstName
+        }
         const categoryId = where.categoryId;
         if (categoryId) {
           // change categoryId to category external id because in candidate table it is saved as externalID.
