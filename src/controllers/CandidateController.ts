@@ -215,7 +215,18 @@ export class CandidateController {
           }))
 
           console.log({ typedUsers, typedCandidates })
-          return [...typedUsers, ...typedCandidates]
+          const combined = [...typedUsers, ...typedCandidates];
+          const sorted = combined.sort((a, b) => {
+            const aFirstName = a.firstname || a.firstName;
+            const bFirstName = b.firstname || b.firstName;
+            if (aFirstName === bFirstName) { // if first names are the same, sort by last name
+              const aLastName = a.lastname || a.lastName;
+              const bLastName = b.lastname || b.lastName;
+              return aLastName.localeCompare(bLastName);
+            }
+            return aFirstName.localeCompare(bFirstName);
+          })
+          return sorted;
         })
 
         totalPromise = Promise.all([db.user.count({ where: whereWithoutStatus }), db.candidate.count({ where })]).then(([tppUsers, candidates]) => tppUsers + candidates)
