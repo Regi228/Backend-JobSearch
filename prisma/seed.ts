@@ -218,7 +218,7 @@ async function seedUsers() {
         workspace: "Hybrid",
         referredBy: "LinkedIn",
         skills: "javascript, react.js, node.js",
-        experience: "0-1",
+        experience: 1,
         categoryId: (await db.category.findFirst({
           where: { name: "Finance" },
         }))!.id,
