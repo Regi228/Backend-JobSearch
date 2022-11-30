@@ -85,7 +85,7 @@ export class CandidateController {
       console.log({ body });
       const { id, ...data } = body;
 
-      if(authUser.role !== COORDINATOR) {
+      if (authUser.role !== COORDINATOR) {
         return { message: "You are not authorized to update candidate", result: false };
       }
 
@@ -157,7 +157,7 @@ export class CandidateController {
         fields.forEach((field: string) => {
           _fields[field] = true
         })
-        candidatesPromise = db.candidate.findMany({
+        const candidateOnlyPromise = db.candidate.findMany({
           where,
           skip: skip < 0 ? 0 : skip,
           take: count,
@@ -169,6 +169,28 @@ export class CandidateController {
             firstName: "asc",
           }
         });
+        const tppUserPromise = db.user.findMany({
+          where,
+          skip: skip < 0 ? 0 : skip,
+          take: count,
+          orderBy: {
+            firstname: "asc",
+          }
+        });
+        candidatesPromise = Promise.all([tppUserPromise, candidateOnlyPromise]).then(([tppUsers, candidates]) => {
+          // combine the two arrays
+          const typedUsers = tppUsers.map((user: any) => ({
+            ...user,
+            type: "user"
+          }))
+
+          const typedCandidates = candidates.map((candidate: any) => ({
+            ...candidate,
+            type: "candidate"
+          }))
+
+          return [...typedUsers, ...typedCandidates]
+        })
       } else if (canBeBothTypesOfUserFilters) {
         const { status, ...whereWithoutStatus } = where
         whereWithoutStatus.candidateId = undefined;
