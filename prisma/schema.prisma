@@ -543,7 +543,7 @@ model User {
   dateFounded   DateTime?
 
   employeeType String?
-  experience   String?
+  experience   Int?
 
   hourlyRate Int?
 
